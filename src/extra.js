@@ -3,7 +3,7 @@
    ============================================================ */
 
 /* ---------- fotos de ingredientes (TheMealDB) y de platos (Wikipedia) ---------- */
-const MDB_K = 'cesta.mdb', MDB_URL = 'https://www.themealdb.com/images/ingredients/', WIKI_IMG = 'https://upload.wikimedia.org/';
+const MDB_K = 'cesta.mdb', MDB_URL = 'https://www.themealdb.com/images/ingredients/', WIKI_RX = /^https:\/\/(upload|thumb)\.wikimedia\.org\//;
 let MDB = null, MDB_ANY = false;
 (function(){ const c = lsGet(MDB_K, null); if(c && Array.isArray(c.l) && Date.now() - c.at < 14 * 864e5) MDB = new Set(c.l); })();
 async function mdbLoad(){
@@ -30,13 +30,13 @@ async function dishPhotos(){
     try{
       const j = await (await fetch('https://es.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=0&gsrlimit=1&prop=pageimages&piprop=thumbnail&pithumbsize=480&gsrsearch=' + encodeURIComponent(r.n))).json();
       const pg = Object.values((j.query || {}).pages || {})[0], src = pg && pg.thumbnail ? String(pg.thumbnail.source) : '';
-      r.img = src.startsWith(WIKI_IMG) ? src : ''; ch = true;
+      r.img = WIKI_RX.test(src) ? src : ''; ch = true;
     }catch(e){ break; }
   }
   dishPhotos.busy = false;
   if(ch){ for(const m of Object.values(S.menu)) for(const x of Object.values(m)){ const r = x && S.recipes.find(q => q.id === x.r); if(r) x.img = r.img; } save({quiet: !!S.demo}); if(!sheetOpen()) render(); if(S.recipes.some(r => r.img === undefined)) setTimeout(dishPhotos, 600); }
 }
-const dishPic = x => { const r = (x.r && S.recipes.find(q => q.id === x.r)) || x, src = r.img || x.img; return src && String(src).startsWith(WIKI_IMG) ? `<span class="dph" style="background-image:url('${esc(src).replace(/'/g, '%27')}')"></span>` : `<span class="dph none">${esc(x.e || r.e || '🍽️')}</span>`; };
+const dishPic = x => { const r = (x.r && S.recipes.find(q => q.id === x.r)) || x, src = r.img || x.img; return src && WIKI_RX.test(String(src)) ? `<span class="dph" style="background-image:url('${esc(src).replace(/'/g, '%27')}')"></span>` : `<span class="dph none">${esc(x.e || r.e || '🍽️')}</span>`; };
 
 /* ---------- precios apuntados a mano (sin ticket) ---------- */
 function priceSheet(o){
