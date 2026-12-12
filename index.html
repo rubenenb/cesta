@@ -2928,7 +2928,9 @@ async function offSearch(q){
     const c = offCat(h.categories_tags, n), fp = findProduct(n), img = String(h.image_front_small_url || '');
     out.push({n, br, c, e: fp ? fp.p.e : catOf(c).e, nt: [br, String(h.quantity || '').slice(0, 16)].filter(Boolean).join(' · '), img: img.startsWith(OFF_IMG) ? img : ''});
   }
-  return out.sort((a, b) => !!b.img - !!a.img).slice(0, 18);
+  // primero los que contienen todas las palabras buscadas (en el nombre o la marca) y tienen foto
+  const ws = norm(q).split(' ').filter(w => w.length > 1), sc = p => { const t = norm(p.n + ' ' + p.br).replace(/[^a-z0-9ñ]/g, ''); return ws.filter(w => t.includes(w)).length / (ws.length || 1) + (p.img ? .3 : 0); };
+  return out.map(p => [sc(p), p]).sort((a, b) => b[0] - a[0]).map(x => x[1]).slice(0, 18);
 }
 Object.assign(IN, {'br-q': el => { if(!UI.br) return; UI.br.q = el.value.trim(); browsePaint(); }});
 Object.assign(ACT, {
