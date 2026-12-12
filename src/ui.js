@@ -15,6 +15,7 @@ const ICONS = {
   x:'<path d="M18 6 6 18M6 6l12 12"/>',
   left:'<path d="m15 18-6-6 6-6"/>', right:'<path d="m9 18 6-6-6-6"/>',
   up:'<path d="m18 15-6-6-6 6"/>', down:'<path d="m6 9 6 6 6-6"/>',
+  scan:'<path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><path d="M8 8.5v7M11 8.5v7M13.5 8.5v7M16 8.5v7"/>',
   mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
   cam:'<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/>',
   search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
@@ -101,6 +102,7 @@ function render(){
     if(same) window.scrollTo(0, y); else window.scrollTo(0, 0);
     LAST_PAGE = UI.page;
     UI.flash = null;
+    setTimeout(dishPhotos, 50);
   } finally { RENDERING = false; }
 }
 const THEME_MQ = matchMedia('(prefers-color-scheme: dark)');
@@ -115,7 +117,10 @@ function applyTheme(){
 /* ---------- mosaicos ---------- */
 const OFF_IMG = 'https://images.openfoodfacts.org/';
 /* foto del producto si la tiene (solo de Open Food Facts); si falla la carga, queda el emoji */
-const pic = x => x.img && String(x.img).startsWith(OFF_IMG) ? `<img src="${esc(x.img)}" alt="${esc(x.e || catOf(x.c).e)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(document.createTextNode(this.alt))">` : esc(x.e || catOf(x.c).e);
+function pic(x){
+  const e = esc(x.e || catOf(x.c).e), own = x.img && String(x.img).startsWith(OFF_IMG) ? x.img : '', src = own || mdbImg(x);
+  return src ? `<span class="ph ${own ? 'off' : ''}"><span class="em">${e}</span><img src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer" onload="this.parentNode.classList.add('ok')" onerror="this.remove()"></span>` : e;
+}
 function tile(i, o = {}){
   const c = catOf(i.c), q = qtyTxt(i.q, i.u);
   const sub = [q, i.nt].filter(Boolean).join(' · ');
@@ -155,8 +160,9 @@ function closeSheet(){
   root.classList.remove('in'); document.body.classList.remove('noscroll');
   setTimeout(() => { if(!UI.sheet){ root.classList.remove('on'); root.innerHTML = ''; } }, 220);
   if(cb) cb();
+  if(UI.dirty){ UI.dirty = false; render(); }
 }
-const sheetOpen = () => $('#sheet-root').classList.contains('on');
+const sheetOpen = () => !!UI.sheet;
 
 /* ---------- avisos ---------- */
 let TOAST_T = null, UNDO = null;

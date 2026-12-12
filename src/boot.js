@@ -5,7 +5,7 @@
   load(); applyTheme(); shell(); bindEvents();
   const inv = /^#unir=/.test(location.hash) ? parseInvite(location.hash) : null;
   if(inv) history.replaceState(null, '', location.pathname + location.search);
-  ghBoot();
+  ghBoot(); mdbLoad();
   if(inv){
     if(S.set.guide && S.people.length){
       render();

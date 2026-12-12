@@ -6,7 +6,7 @@ from pathlib import Path
 ROOT = Path(__file__).parent
 SRC = ROOT / 'src'
 FONTS = SRC / 'fonts'
-ORDER = ['catalog.js', 'core.js', 'ui.js', 'pages.js', 'actions.js', 'home.js', 'sync.js', 'ai.js', 'boot.js']
+ORDER = ['catalog.js', 'core.js', 'ui.js', 'pages.js', 'actions.js', 'home.js', 'extra.js', 'sync.js', 'ai.js', 'boot.js']
 
 def font(family, path, weight):
     b64 = base64.b64encode((FONTS / path).read_bytes()).decode()
@@ -37,6 +37,7 @@ html = f"""<!DOCTYPE html>
 </head>
 <body>
 <noscript>Cesta necesita JavaScript activado.</noscript>
+<script>{(SRC / 'vendor' / 'quagga.min.js').read_text()}</script>
 <script>
 'use strict';
 {js}

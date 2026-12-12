@@ -31,6 +31,12 @@ def gh(dev):
         if request.method == 'OPTIONS': return route.fulfill(status=204, headers=CORS)
         if request.headers.get('authorization') != 'Bearer ' + TOKEN: return route.fulfill(status=401, headers=CORS, body='{}')
         m = re.match(r'^/repos/([^/]+)/([^/]+)(?:/contents/(.*))?$', path)
+        if m and m.group(2) in PULSO:
+            want = 'datos/' + WS[:7] + '.json.gz'
+            if m.group(3) == want and PULSO[m.group(2)] is not None:
+                import gzip as _gz
+                return route.fulfill(status=200, headers=CORS, content_type='application/octet-stream', body=_gz.compress(json.dumps({'v': 1, 'p': {'shop/' + WS: json.dumps(PULSO[m.group(2)])}, 'mt': {}}).encode()))
+            return route.fulfill(status=404, headers=CORS, body='{}')
         if not m or m.group(2) != 'cesta-datos': return route.fulfill(status=404, headers=CORS, body='{}')
         cp = m.group(3)
         with LOCK:
@@ -56,13 +62,19 @@ def gh(dev):
         return route.fulfill(status=405, headers=CORS, body='{}')
     return handler
 
+import datetime
+_t = datetime.date.today(); WS = (_t - datetime.timedelta(days=_t.weekday())).isoformat()
+PULSO = {'pulso-a': [{'n': 'Arroz blanco', 'v': 'cocido', 'c': 'cer', 'g': 954, 'q': '954 g · ≈ 350 g en seco'}, {'n': 'Pollo pechuga', 'v': 'plancha', 'c': 'car', 'g': 900, 'q': '900 g'}, {'n': 'Huevo', 'v': '', 'c': 'hue', 'g': 660, 'q': '12 huevos'}, {'n': 'Leche semidesnatada', 'v': 'sin lactosa', 'c': 'lac', 'g': 1750, 'q': '1,8 L'}, {'n': 'Pan blanco (barra)', 'v': '', 'c': 'pan', 'g': 60, 'q': '2 rebanadas'}],
+         'pulso-b': [{'n': 'Pollo pechuga', 'v': 'plancha', 'c': 'car', 'g': 520, 'q': '520 g'}, {'n': 'Huevo', 'v': '', 'c': 'hue', 'g': 330, 'q': '6 huevos'}, {'n': 'Yogur natural', 'v': '', 'c': 'lac', 'g': 875, 'q': '7 yogures'}], 'pulso-c': None}
 def sync(pg): return pg.evaluate('ghSync()')
 def names(pg): return sorted(pg.evaluate('S.items.filter(i => !i.cart).map(i => i.n)'))
 
 with sync_playwright() as p:
     b = p.chromium.launch()
+    import sys as _sys; _sys.path.insert(0, str(Path(__file__).parent)); import mocks
     def dev(name):
         ctx = b.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True, service_workers='block')
+        mocks.external(ctx)
         ctx.route('https://api.github.com/**', gh(name))
         pg = ctx.new_page()
         pg.on('console', lambda m: errs.append(f'[{name}] {m.text}') if m.type == 'error' and 'Failed to load resource' not in m.text else None)
@@ -132,6 +144,28 @@ with sync_playwright() as p:
     import gzip
     allj = ''.join(gzip.decompress(f['b']).decode() for f in STORE['files'].values())
     assert 'SECRETO' not in allj and TOKEN not in allj and 'Casa nueva' in allj
+    # precios apuntados a mano: viajan en su propio archivo
+    A.evaluate('S.px.push({id: "x1", n: "Leche", e: "🥛", c: "lac", s: "s1", p: 0.95, q: 1, d: today()}); save({quiet: true})'); sync(A); sync(B)
+    assert 'cesta/precios.json.gz' in STORE['files'] and B.evaluate('lastPrice("Leche").p') == 0.95
+    # menús de Pulso de los dos: cantidades sumadas y a la lista lo que falta
+    A.goto(URL + '#menu'); A.wait_for_timeout(300)
+    A.click('[data-act="pz-setup"]'); A.wait_for_timeout(200)
+    ins = A.locator('[data-pz]'); ins.nth(0).fill('pulso-a'); ins.nth(1).fill('u/pulso-b'); A.click('[data-act="pz-save"]')
+    A.wait_for_selector('.pz-l'); A.wait_for_timeout(200)
+    agg = A.evaluate('pzAgg(lsGet(PZ_K)).map(a => [a.n, a.q, a.u])'); print('pulso:', agg)
+    d = {x[0]: x for x in agg}
+    assert d['Pechuga de pollo'][1:] == [1.5, 'kg'] and d['Huevos'][1:] == [18, ''] and d['Arroz'][1:] == [350, 'g'] and d['Leche'][1:] == [1.8, 'L'] and d['Yogures'][1:] == [7, ''], agg
+    n0 = A.evaluate('pending().length'); A.click('.pz [data-act="pz-add"]'); A.wait_for_timeout(300)
+    got = A.evaluate('S.items.filter(i => i.src === "pulso").map(i => i.n + " " + qtyTxt(i.q, i.u))'); print('a la lista:', got)
+    assert got == ['Pechuga de pollo 1,5 kg'], 'lo que la despensa marca como «Hay» no se añade solo'
+    assert A.locator('.pz [data-act="pz-add"]:not([data-all])').is_disabled()
+    A.click('.pz [data-act="pz-add"][data-all]'); A.wait_for_timeout(300)
+    got = A.evaluate('S.items.filter(i => i.src === "pulso").map(i => i.n + " " + qtyTxt(i.q, i.u))'); print('con lo de casa:', got)
+    assert 'Huevos 18' in got and 'Arroz 350 g' in got and 'Leche 1,8 L' in got and not any(g.startswith('Pan') for g in got), 'el pan ya estaba en la lista'
+    sync(A); sync(B); B.goto(URL + '#menu'); B.wait_for_selector('.pz-l')
+    assert B.evaluate('S.set.pulso.length') == 2, 'la conexión con Pulso se comparte'
+    A.evaluate('S.set.pulso[1].r = "pulso-c"; lsSet(PZ_K, null); save({quiet: true}); pzRefresh(true)'); A.wait_for_timeout(600)
+    assert 'pulso-c' in A.evaluate('JSON.stringify(lsGet(PZ_K).err)')
     print('archivos:', sorted(STORE['files']), 'subidas:', STORE['puts'], 'lecturas:', STORE['gets'], '304:', STORE['n304'])
     b.close()
 srv.shutdown()

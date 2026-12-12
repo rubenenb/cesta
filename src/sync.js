@@ -31,7 +31,7 @@ function toRecords(st){
   r['meta'] = {created: st.created || null};
   const each = (arr, pre, withOrder) => (arr || []).forEach((x, i) => { r[pre + encK(x.id)] = withOrder ? Object.assign({}, x, {o: i}) : x; });
   each(st.people, 'per/', true); each(st.lists, 'lst/', true); each(st.stores, 'sto/', true);
-  each(st.pantry, 'pan/'); each(st.catalog, 'cat/'); each(st.recipes, 'rec/'); each(st.items, 'it/');
+  each(st.pantry, 'pan/'); each(st.catalog, 'cat/'); each(st.recipes, 'rec/'); each(st.items, 'it/'); each(st.px, 'px/');
   for(const [k, v] of Object.entries(st.pres || {})) r['pres/' + encK(k)] = v;
   for(const [k, v] of Object.entries(st.menu || {})) if(v && Object.keys(v).length) r['menu/' + encK(k)] = v;
   for(const t of st.trips || []) r['trip/' + (t.d || '0000').slice(0, 4) + '/' + encK(t.id)] = t;
@@ -48,7 +48,7 @@ function fromRecords(r, keepSet){
     else if(p === 'meta'){ if(v && v.created) n.created = v.created; }
     else if(pre === 'per') people.push(v); else if(pre === 'lst') lists.push(v); else if(pre === 'sto') stores.push(v);
     else if(pre === 'pan') n.pantry.push(v); else if(pre === 'cat') n.catalog.push(v); else if(pre === 'rec') n.recipes.push(v);
-    else if(pre === 'it') n.items.push(v); else if(pre === 'trip') n.trips.push(v);
+    else if(pre === 'it') n.items.push(v); else if(pre === 'trip') n.trips.push(v); else if(pre === 'px') n.px.push(v);
     else if(pre === 'pres') n.pres[key] = v; else if(pre === 'menu') n.menu[key] = v;
   }
   n.people = people.sort(byO).map(strip); n.lists = lists.sort(byO).map(strip); n.stores = stores.sort(byO).map(strip);
@@ -57,7 +57,7 @@ function fromRecords(r, keepSet){
   if(keepSet) for(const k of LOCAL_SET) if(keepSet[k] !== undefined) n.set[k] = keepSet[k];
   return n;
 }
-const fileOf = p => /^(it|pres|lst)\//.test(p) ? 'lista.json.gz' : p.startsWith('menu/') ? 'menu.json.gz' : p.startsWith('trip/') ? 'compras-' + p.slice(5, 9) + '.json.gz' : 'base.json.gz';
+const fileOf = p => /^(it|pres|lst)\//.test(p) ? 'lista.json.gz' : p.startsWith('px/') ? 'precios.json.gz' : p.startsWith('menu/') ? 'menu.json.gz' : p.startsWith('trip/') ? 'compras-' + p.slice(5, 9) + '.json.gz' : 'base.json.gz';
 function hashes(recs){ const h = {}; for(const [p, v] of Object.entries(recs)) h[p] = hashStr(stableStr(v)); return h; }
 function ghDiff(){
   const recs = toRecords(S), now = Date.now(), h = hashes(recs);

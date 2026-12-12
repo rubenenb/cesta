@@ -11,7 +11,7 @@ function pgLista(){
   const chipsL = S.lists.map(l => { const n = S.items.filter(i => i.l === l.id && !i.cart).length; return `<button class="lchip ${l.id === L.id ? 'on' : ''}" data-act="list-sel" data-id="${esc(l.id)}"><span>${esc(l.e)}</span> ${esc(l.n)}${n ? `<i>${n}</i>` : ''}</button>`; }).join('') + `<button class="lchip add" data-act="list-new" aria-label="Nueva lista">${ic('plus')}</button>`;
   const shop = shoppingNow().filter(p => p.id !== S.set.me);
   let h = `<div class="lchips">${chipsL}</div>`;
-  h += `<div class="addbar"><div class="addq">${ic('search')}<input id="add-q" type="search" placeholder="¿Qué hace falta?" autocomplete="off" autocorrect="off" enterkeyhint="done" data-in="add-q" aria-label="Añadir a la lista"><button class="mic" data-act="voice" aria-label="Dictar">${ic('mic')}</button></div><button class="ai-btn" data-act="ai-open" aria-label="Asistente con IA">${ic('spark')}</button></div><div id="add-sug" class="add-sug"></div>`;
+  h += `<div class="addbar"><div class="addq">${ic('search')}<input id="add-q" type="search" placeholder="¿Qué hace falta?" autocomplete="off" autocorrect="off" enterkeyhint="done" data-in="add-q" aria-label="Añadir a la lista"><button class="mic" data-act="scan" aria-label="Escanear código de barras">${ic('scan')}</button><button class="mic" data-act="voice" aria-label="Dictar">${ic('mic')}</button></div><button class="ai-btn" data-act="ai-open" aria-label="Asistente con IA">${ic('spark')}</button></div><div id="add-sug" class="add-sug"></div>`;
   if(shop.length) h += `<div class="pres">🛒 <span><b>${esc(shop.map(p => p.n).join(' y '))}</b> ${shop.length > 1 ? 'están' : 'está'} en ${esc(storeName(S.pres[shop[0].id].s))}. Lo que añadas ahora le aparece al momento.</span></div>`;
   if(pend.length >= 3){
     const est = estimate(pend, defStore()), sc = storeCompare(pend), urg = pend.filter(i => i.urg).length;
@@ -65,7 +65,7 @@ function pgSuper(){
   const pend = view === 'me' ? pendAll.filter(i => !i.as || i.as === S.set.me) : view === 'o' ? pendAll.filter(i => !i.as || i.as === mate.id) : pendAll;
   const est = estimate(pend.concat(cart), st), estCart = estimate(cart, st);
   const shop = shoppingNow().filter(p => p.id !== S.set.me);
-  let h = `<div class="sup-top"><div class="sup-row"><button class="icon-btn" data-act="super-exit" aria-label="Salir">${ic('left')}</button><div class="sup-t"><b>${esc(curList().e)} ${esc(curList().n)}</b><span>${cart.length} de ${all} en el carro${est.known ? ` · carro ≈ ${fmt(estCart.tot)}` : ''}</span></div><button class="icon-btn" data-act="voice" aria-label="Dictar">${ic('mic')}</button></div>
+  let h = `<div class="sup-top"><div class="sup-row"><button class="icon-btn" data-act="super-exit" aria-label="Salir">${ic('left')}</button><div class="sup-t"><b>${esc(curList().e)} ${esc(curList().n)}</b><span>${cart.length} de ${all} en el carro${est.known ? ` · carro ≈ ${fmt(estCart.tot)}` : ''}</span></div><button class="icon-btn" data-act="scan" aria-label="Escanear código de barras">${ic('scan')}</button><button class="icon-btn" data-act="voice" aria-label="Dictar">${ic('mic')}</button></div>
     <div class="pbar"><i style="width:${all ? cart.length / all * 100 : 0}%"></i></div>
     <div class="stores">${S.stores.map(s => `<button class="chip ${s.id === st ? 'on' : ''}" data-act="super-store" data-id="${esc(s.id)}">${esc(s.e)} ${esc(s.n)}</button>`).join('')}</div></div>`;
   h += `<div class="sup-add"><input id="add-q" type="search" placeholder="¿Algo más? Escríbelo aquí" autocomplete="off" enterkeyhint="done" data-in="add-q"></div><div id="add-sug" class="add-sug"></div>`;
@@ -149,16 +149,17 @@ function pgMenu(){
   const dishes = menuDishes(w), noRec = dishes.filter(x => { const r = recipeOf(x); return !r || !(r.ing || []).length; });
   const miss = menuMissing(w);
   let h = `<div class="ph"><div><h1>Menú</h1><div class="sub">Planifiquen la semana y pasen los ingredientes a la lista con un toque.</div></div></div>`;
+  h += pzCard();
   h += `<div class="weeknav"><button class="icon-btn" data-act="week" data-n="-7" aria-label="Semana anterior">${ic('left')}</button><b>${shortDate(w)} – ${shortDate(end)}</b><button class="icon-btn" data-act="week" data-n="7" aria-label="Semana siguiente">${ic('right')}</button>${w !== monday(t) ? '<button class="btn sm ghost" data-act="week-now">Esta semana</button>' : ''}</div>`;
   h += `<div class="row-btns">${aiOn() ? `<button class="btn ai-b" data-act="ai-menu">${ic('spark')} Proponer menú</button>` : ''}<button class="btn pri" data-act="menu-to-list" data-w="${w}" ${dishes.length ? '' : 'disabled'}>${ic('cart')} Ingredientes a la lista${miss.length ? ` · ${miss.length}` : ''}</button></div>`;
   if(noRec.length && dishes.length) h += `<div class="note">${noRec.length === 1 ? '1 plato no tiene' : noRec.length + ' platos no tienen'} ingredientes apuntados${aiOn() ? ': al pasar a la lista, la IA los calcula.' : '. Ábrelos en «Platos de la casa» para apuntarlos.'}</div>`;
   h += `<div class="week">${Array.from({length: 7}, (_, d) => {
     const day = addD(w, d), isT = day === t;
-    return `<div class="day ${isT ? 'today' : ''} ${day < t ? 'past' : ''}"><div class="dh"><b>${DOWL[d]}</b><span>${shortDate(day)}${isT ? ' · hoy' : ''}</span></div>${SLOTS.map(([k, n, e]) => { const x = m[d + k]; return `<button class="slot ${x && x.n ? 'set' : ''}" data-act="slot" data-s="${d + k}"><span class="sl">${e} ${n}</span>${x && x.n ? `<span class="sd">${esc(x.e || '🍽️')} ${esc(x.n)}</span>` : `<span class="sd add">${ic('plus')}</span>`}</button>`; }).join('')}</div>`;
+    return `<div class="day ${isT ? 'today' : ''} ${day < t ? 'past' : ''}"><div class="dh"><b>${DOWL[d]}</b><span>${shortDate(day)}${isT ? ' · hoy' : ''}</span></div>${SLOTS.map(([k, n, e]) => { const x = m[d + k]; return `<button class="slot ${x && x.n ? 'set' : ''}" data-act="slot" data-s="${d + k}"><span class="sl">${e} ${n}</span>${x && x.n ? `<span class="sd">${dishPic(x)}<span>${esc(x.n)}</span></span>` : `<span class="sd add">${ic('plus')}</span>`}</button>`; }).join('')}</div>`;
   }).join('')}</div>`;
   h += sec('Platos de la casa', `<button class="btn sm" data-act="rec-new">${ic('plus')} Nuevo plato</button>`);
   if(!S.recipes.length) h += `<div class="empty">Guarden aquí sus platos con sus ingredientes. Al ponerlos en el menú, la lista se hace sola.</div>`;
-  else h += `<div class="recs">${[...S.recipes].sort((a, b) => a.n.localeCompare(b.n, 'es')).map(r => `<button class="rec" data-act="rec-edit" data-id="${esc(r.id)}"><span class="re">${esc(r.e || '🍽️')}</span><span class="rn">${esc(r.n)}</span><span class="rq">${(r.ing || []).length ? (r.ing.length + ' ingredientes') : 'sin ingredientes'}${r.sv ? ' · ' + r.sv + ' rac.' : ''}</span></button>`).join('')}</div>`;
+  else h += `<div class="recs">${[...S.recipes].sort((a, b) => a.n.localeCompare(b.n, 'es')).map(r => `<button class="rec" data-act="rec-edit" data-id="${esc(r.id)}">${dishPic(r)}<span class="rn">${esc(r.n)}</span><span class="rq">${(r.ing || []).length ? (r.ing.length + ' ingredientes') : 'sin ingredientes'}${r.sv ? ' · ' + r.sv + ' rac.' : ''}</span></button>`).join('')}</div>`;
   return h;
 }
 
@@ -237,10 +238,11 @@ function pgAjustes(){
   h += `<section class="card"><h3>Supermercados</h3><div class="note" style="margin-top:0">El orden de los pasillos de cada súper se usa en el modo súper para recorrerlo sin volver atrás.</div><div class="list">${S.stores.map(s => `<div class="li"><span class="lie">${esc(s.e)}</span><span class="lim"><b>${esc(s.n)}</b><small>${S.trips.filter(x => x.s === s.id).length} compras</small></span><button class="icon-btn" data-act="store-edit" data-id="${esc(s.id)}" aria-label="Editar">${ic('edit')}</button></div>`).join('')}</div><button class="btn sm" data-act="store-new">${ic('plus')} Añadir supermercado</button></section>`;
   h += `<section class="card"><h3>Despensa</h3><label class="tgl"><input type="checkbox" data-ch="auto-low" ${S.set.autoLow ? 'checked' : ''}><span></span>Añadir a la lista lo que se está acabando</label></section>`;
   h += syncSection();
+  h += `<section class="card"><h3>🥗 Menús de Pulso</h3><p class="dim">${pzSrc().length ? 'Conectado: ' + pzSrc().map(s => esc(pname(s.p)) + ' → ' + esc(s.r)).join(' · ') + '.' : 'Junta la compra de la semana del menú de Pulso de cada uno.'}</p><button class="btn sm" data-act="pz-setup">${pzSrc().length ? 'Cambiar' : 'Conectar'}</button></section>`;
   h += aiSection();
   h += `<section class="card"><h3>Copia de seguridad</h3><div class="row-btns"><button class="btn" data-act="export">${ic('download')} Exportar copia</button><button class="btn" data-act="import">${ic('upload')} Importar copia</button></div><div class="note">${S.set.lastBackup ? 'Última copia exportada: ' + esc(dayLabel(S.set.lastBackup)) + '.' : 'Aún no has exportado ninguna copia.'} Con la sincronización activada tus datos ya están guardados en GitHub.</div></section>`;
   h += `<section class="card danger"><h3>Zona peligrosa</h3><button class="btn bad" data-act="wipe">${ic('trash')} Borrar los datos de este móvil</button></section>`;
-  h += `<div class="foot-note">Cesta · la compra de casa, compartida.</div>`;
+  h += `<div class="foot-note">Cesta · la compra de casa, compartida.<br>Fotos de ingredientes: TheMealDB · productos: Open Food Facts · platos: Wikipedia.</div>`;
   return h;
 }
 

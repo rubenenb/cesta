@@ -21,11 +21,17 @@ img = io.BytesIO(); Image.new('RGB', (800, 1200), (240, 240, 235)).save(img, 'JP
 def tu(name, inp): return {'content': [{'type': 'text', 'text': 'Vale.'}, {'type': 'tool_use', 'id': 'tu1', 'name': name, 'input': inp}], 'stop_reason': 'tool_use', 'usage': {'input_tokens': 900, 'output_tokens': 300}}
 ING = lambda *xs: [{'n': n, 'q': q, 'u': u, 'c': c, 'e': e} for n, q, u, c, e in xs]
 def answer(body):
-    tools = [t['name'] for t in body.get('tools', [])]
+    tools = [t.get('name') for t in body.get('tools', [])]
+    if 'web_search' in tools: tools.remove('web_search')
     sysT = ' '.join(x['text'] for x in body['system'])
     msg = body['messages'][0]['content']
     has_img = isinstance(msg, list) and any(x.get('type') == 'image' for x in msg)
     if not tools: return {'content': [{'type': 'text', 'text': 'Este mes lleváis **31,45 €** en 2 compras.'}], 'stop_reason': 'end_turn', 'usage': {'input_tokens': 100, 'output_tokens': 20}}
+    if 'ofertas' in tools:
+        assert body['tools'][0]['type'] == 'web_search_20250305'
+        if len(body['messages']) == 1:
+            return {'content': [{'type': 'server_tool_use', 'id': 'srvtoolu_1', 'name': 'web_search', 'input': {'query': 'ofertas'}}], 'stop_reason': 'pause_turn', 'usage': {'input_tokens': 10, 'output_tokens': 5}}
+        return tu('ofertas', {'ofertas': [{'producto': 'Aceite de oliva virgen extra 1 L', 'tienda': 'Lidl', 'precio': '6,99 €', 'antes': '8,49 €', 'hasta': '15 dic', 'fuente': 'https://www.example.com/folleto', 'lista': 'Aceite de oliva'}, {'producto': 'Pizza', 'tienda': 'Dia', 'precio': '2ª unidad -50 %', 'fuente': 'javascript:alert(1)'}], 'nota': 'Buena semana para el aceite.'})
     if 'poner_menu' in tools:
         last = body['messages'][-1]['content']
         if isinstance(last, list) and any(x.get('type') == 'tool_result' for x in last):
@@ -73,6 +79,7 @@ with sync_playwright() as p:
     b = p.chromium.launch()
     ctx = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, is_mobile=True, has_touch=True, service_workers='block')
     ctx.route('https://api.anthropic.com/**', api)
+    sys.path.insert(0, str(Path(__file__).parent)); import mocks; mocks.external(ctx)
     pg = ctx.new_page()
     pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None)
     pg.on('pageerror', lambda e: errs.append(str(e)))
@@ -181,6 +188,16 @@ with sync_playwright() as p:
     assert pg.locator('.steps li').count() == 4
     pg.click('[data-act="rec-save"]'); pg.wait_for_timeout(200)
     assert pg.evaluate('S.recipes.some(r => (r.st || []).length === 4 && r.tm === "30 min")')
+    # 11) ofertas de la semana con búsqueda en la web
+    pg.goto(URL + '#inicio'); pg.wait_for_timeout(300)
+    pg.click('[data-act="offers"]'); pg.wait_for_selector('.off'); pg.wait_for_timeout(100)
+    assert pg.locator('.off').count() == 2 and pg.locator('.off a.lnk').count() == 1, 'solo enlaces http(s)'
+    shot(pg, '28-ofertas')
+    pg.click('[data-act="offer-add"] >> nth=0'); pg.wait_for_timeout(200)
+    print('oferta →', pg.evaluate('JSON.stringify(S.items.filter(i => /aceite/i.test(i.n)).map(i => [i.n, i.nt, i.cart, i.src]))'), errs)
+    assert pg.evaluate('S.items.some(i => i.n === "Aceite de oliva" && i.nt.startsWith("Oferta Lidl"))')
+    pg.click('.sh-f [data-act="sheet-close"]'); pg.wait_for_timeout(300)
+    assert 'encontradas' in pg.inner_text('.offers-b')
     print('llamadas:', [(c['tool'], c['model'].replace('claude-', ''), c['effort']) for c in CALLS])
     print('uso:', pg.evaluate('aiCfg().usage'))
     b.close()

@@ -65,7 +65,7 @@ function blank(){
     v: 1, created: today(), demo: false,
     set: {home: 'Casa', autoLow: true, budget: 0, theme: 'light', me: '', list: 'main', guide: false, hintLong: false, lastBackup: ''},
     people: [], lists: [{id: 'main', n: 'Compra', e: '🛒'}],
-    items: [], catalog: [], pantry: [], recipes: [], menu: {}, trips: [], pres: {},
+    items: [], catalog: [], pantry: [], recipes: [], menu: {}, trips: [], px: [], pres: {},
     stores: DEF_STORES.map(([n, e], i) => ({id: 's' + i, n, e, ord: CAT_IDS.slice()})),
   };
 }
@@ -194,7 +194,7 @@ function addItem(o, extra = {}){
 /* ---------- historial y predicciones ---------- */
 let HCACHE = null, HCACHE_V = '';
 function hist(){
-  const v = S.trips.length + ':' + sum(S.trips, t => t.it.length) + ':' + (S.trips[S.trips.length - 1] || {}).id;
+  const v = S.trips.length + ':' + sum(S.trips, t => t.it.length) + ':' + (S.trips[S.trips.length - 1] || {}).id + ':' + (S.px || []).length;
   if(HCACHE && HCACHE_V === v) return HCACHE;
   const by = new Map();
   const trips = [...S.trips].sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : (a.t || 0) - (b.t || 0));
@@ -207,6 +207,9 @@ function hist(){
       if(x.p > 0) h.prices.push({d: t.d, s: t.s, p: x.p, q: x.q || 1, pu: x.pu || (x.q ? x.p / x.q : x.p)});
     }
   }
+  // precios apuntados a mano (sin ticket)
+  for(const x of S.px || []){ const k = sing(x.n); if(!k || !(x.p > 0)) continue; let h = by.get(k); if(!h){ h = {k, n: x.n, e: x.e, c: x.c, u: '', dates: [], prices: [], count: 0}; by.set(k, h); } h.prices.push({d: x.d, s: x.s, p: x.p, q: x.q || 1, pu: x.p / (x.q || 1)}); h.px = 1; }
+  for(const h of by.values()) if(h.px) h.prices.sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : 0);
   HCACHE = by; HCACHE_V = v; return by;
 }
 /* productos que «suele tocar» comprar ya: los comprados en ≥3 días distintos cuyo intervalo habitual ya se ha cumplido */
@@ -222,7 +225,7 @@ function dueSuggestions(n = 10){
 }
 function recentProducts(n = 16){
   const onList = new Set(S.items.filter(i => !i.cart).map(i => sing(i.n)));
-  return [...hist().values()].filter(h => !onList.has(h.k)).sort((a, b) => b.dates[b.dates.length - 1] < a.dates[a.dates.length - 1] ? -1 : b.dates[b.dates.length - 1] > a.dates[a.dates.length - 1] ? 1 : b.count - a.count).slice(0, n);
+  return [...hist().values()].filter(h => h.dates.length && !onList.has(h.k)).sort((a, b) => b.dates[b.dates.length - 1] < a.dates[a.dates.length - 1] ? -1 : b.dates[b.dates.length - 1] > a.dates[a.dates.length - 1] ? 1 : b.count - a.count).slice(0, n);
 }
 function lastPrice(n, storeId){
   const h = hist().get(sing(n)); if(!h || !h.prices.length) return null;

@@ -115,14 +115,15 @@ function pgInicio(){
       <div class="h2-b">${pend.length ? `<a class="btn pri" href="#super">${ic('play')} Modo súper</a>` : ''}<a class="btn glass" href="#lista">${ic('cart')} ${pend.length ? 'Ver lista' : 'Abrir lista'}</a></div></div>
     ${bub.length ? `<div class="bubs">${bub.slice(0, 10).map(i => `<span title="${esc(i.n)}" class="${i.urg ? 'urg' : ''}">${esc(i.e)}</span>`).join('')}${bub.length > 10 ? `<span class="more">+${bub.length - 10}</span>` : ''}</div>` : ''}
   </section>`;
-  h += `<div class="addbar home"><div class="addq">${ic('search')}<input id="add-q" type="search" placeholder="¿Qué hace falta?" autocomplete="off" autocorrect="off" enterkeyhint="done" data-in="add-q" aria-label="Añadir a la lista"><button class="mic" data-act="voice" aria-label="Dictar">${ic('mic')}</button></div><button class="ai-btn" data-act="ai-open" aria-label="Asistente con IA">${ic('spark')}</button></div><div id="add-sug" class="add-sug"></div>`;
+  h += `<div class="addbar home"><div class="addq">${ic('search')}<input id="add-q" type="search" placeholder="¿Qué hace falta?" autocomplete="off" autocorrect="off" enterkeyhint="done" data-in="add-q" aria-label="Añadir a la lista"><button class="mic" data-act="scan" aria-label="Escanear código de barras">${ic('scan')}</button><button class="mic" data-act="voice" aria-label="Dictar">${ic('mic')}</button></div><button class="ai-btn" data-act="ai-open" aria-label="Asistente con IA">${ic('spark')}</button></div><div id="add-sug" class="add-sug"></div>`;
   // resumen del mes (los primeros días se ofrece el del mes anterior)
   const sm = ymd(t)[2] >= 20 && tripsOfMonth(m).length >= 4 ? m : tripsOfMonth(prevMonth(m)).length >= 2 ? prevMonth(m) : (tripsOfMonth(m).length >= 2 ? m : null);
   // columna A
   const w = monday(t), di = diffD(w, t), M = S.menu[w] || {}, miss = menuMissing(w);
-  const slotB = (k, lbl, e) => { const x = M[di + k]; return `<button class="tm-s ${x && x.n ? 'set' : ''}" data-act="home-slot" data-s="${di + k}"><small>${e} ${lbl}</small>${x && x.n ? `<span class="tm-e">${esc(x.e || '🍽️')}</span><b>${esc(x.n)}</b>` : `<span class="tm-e dim">＋</span><b class="dim">Sin planear</b>`}</button>`; };
+  const slotB = (k, lbl, e) => { const x = M[di + k]; return `<button class="tm-s ${x && x.n ? 'set' : ''}" data-act="home-slot" data-s="${di + k}"><small>${e} ${lbl}</small>${x && x.n ? `${dishPic(x)}<b>${esc(x.n)}</b>` : `<span class="tm-e dim">＋</span><b class="dim">Sin planear</b>`}</button>`; };
   let A = `<section class="card tm"><div class="card-h"><h3>Hoy se come</h3><a class="lnk" href="#menu">Ver semana</a></div><div class="tm-g">${slotB('co', 'Comida', '☀️')}${slotB('ce', 'Cena', '🌙')}</div>
     ${miss.length ? `<button class="banner-btn in" data-act="menu-to-list" data-w="${w}">🧺 <span>Faltan <b>${miss.length} ingredientes</b> del menú de la semana</span><span class="go">Añadir ${ic('right')}</span></button>` : ''}
+    ${pzCard(true)}
     ${aiOn() ? `<div class="row-btns"><button class="btn sm ai-b" data-act="ai-cook">${ic('spark')} ¿Qué cocinamos hoy?</button>${menuDishes(w).length < 6 ? `<button class="btn sm" data-act="ai-menu">${ic('spark')} Planificar la semana</button>` : ''}</div>` : ''}</section>`;
   const ins = insights();
   if(ins.length) A += `<div class="sec-h"><h2>Para ahorrar y decidir</h2></div><div class="ins">${ins.map(x => `<${x.k ? `button data-act="prod" data-k="${esc(x.k)}"` : 'div'} class="in-c ${x.cls || ''}"><span class="in-e">${esc(x.e)}</span><b>${x.t}</b><p>${x.d}</p></${x.k ? 'button' : 'div'}>`).join('')}</div>`;
@@ -131,6 +132,7 @@ function pgInicio(){
   // columna B
   let B = budgetCard(m);
   if(sm) B += `<button class="story-btn" data-act="story" data-m="${sm}"><span>✨</span><b>Su ${monthName(sm)} en la cesta</b><small>El resumen del mes, en 30 segundos</small>${ic('right')}</button>`;
+  if(aiOn() && !S.demo){ const oc = lsGet(OF_K, null), fresh = oc && Date.now() - oc.at < 6 * 864e5; B += `<button class="banner-btn offers-b" data-act="${fresh ? 'offers-last' : 'offers'}">🏷️ <span><b>Ofertas de la semana</b> ${fresh ? `· ${((oc.o || {}).ofertas || []).length} encontradas ${ago(oc.at)}` : 'en sus supermercados, buscadas en la web por la IA'}</span><span class="go">${fresh ? 'Ver' : 'Buscar'} ${ic('right')}</span></button>`; }
   const P = S.pantry, low = P.filter(p => p.st !== 'ok'), soon = P.filter(p => p.exp && diffD(t, p.exp) <= 3), lowMiss = low.filter(p => !S.items.some(i => !i.cart && sameName(i.n, p.n)));
   if(P.length) B += `<section class="card"><div class="card-h"><h3>Despensa</h3><a class="lnk" href="#casa">Abrir</a></div>
     <div class="pst-mini"><span><i style="background:${PST.ok.col}"></i><b>${P.length - low.length}</b> hay</span><span><i style="background:${PST.low.col}"></i><b>${P.filter(p => p.st === 'low').length}</b> queda poco</span><span><i style="background:${PST.out.col}"></i><b>${P.filter(p => p.st === 'out').length}</b> se acabó</span></div>
@@ -163,16 +165,16 @@ function sparkline(ps){
 function prodSheet(k){
   const h = hist().get(k); if(!h) return;
   const gaps = []; for(let i = 1; i < h.dates.length; i++) gaps.push(diffD(h.dates[i - 1], h.dates[i]));
-  const lastD = h.dates[h.dates.length - 1], lp = h.prices[h.prices.length - 1];
+  const lastD = h.dates[h.dates.length - 1] || '', lp = h.prices[h.prices.length - 1];
   const byS = new Map(); for(const p of h.prices){ const a = byS.get(p.s) || {s: p.s, n: 0, last: p, min: p.pu}; a.n++; a.last = p; a.min = Math.min(a.min, p.pu); byS.set(p.s, a); }
   const stores = [...byS.values()].filter(a => storeOf(a.s)).sort((a, b) => a.last.pu - b.last.pu);
   const onList = S.items.some(i => !i.cart && sameName(i.n, h.n)), inPan = S.pantry.some(p => sameName(p.n, h.n));
   UI.prod = h;
   openSheet({title: `${esc(h.e || catOf(h.c).e)} ${esc(h.n)}`, body: `
-    <div class="kpis"><div><b>${h.dates.length}</b><small>compras</small></div><div><b>${gaps.length ? '~' + Math.round(median(gaps)) + ' d' : '—'}</b><small>cada</small></div><div><b>${daysAgoTxt(diffD(lastD, today()))}</b><small>última vez</small></div><div><b>${lp ? fmt(lp.pu) : '—'}</b><small>último precio</small></div></div>
+    <div class="kpis"><div><b>${h.dates.length}</b><small>compras</small></div><div><b>${gaps.length ? '~' + Math.round(median(gaps)) + ' d' : '—'}</b><small>cada</small></div><div><b>${lastD ? daysAgoTxt(diffD(lastD, today())) : '—'}</b><small>última vez</small></div><div><b>${lp ? fmt(lp.pu) : '—'}</b><small>último precio</small></div></div>
     ${h.prices.length >= 2 ? `<h4 class="sub-h">Precio en el tiempo</h4><div class="card flat">${sparkline(h.prices.slice(-14))}</div>` : (h.prices.length ? '' : '<div class="note">Aún no hay precios de este producto. Al terminar una compra, lean el ticket con la IA y se apuntan solos.</div>')}
     ${stores.length ? `<h4 class="sub-h">Por supermercado</h4><div class="list compact">${stores.map((a, i) => `<div class="li"><span class="lie">${esc(storeEmoji(a.s))}</span><span class="lim"><b>${esc(storeName(a.s))}${i === 0 && stores.length > 1 ? ' <span class="tag good">más barato</span>' : ''}</b><small>${a.n} ${a.n === 1 ? 'vez' : 'veces'} · última ${shortDate(a.last.d)}</small></span><span class="liv">${fmt(a.last.pu)}</span></div>`).join('')}</div>` : ''}`,
-    foot: `<button class="btn ghost" data-act="prod-pan" ${inPan ? 'disabled' : ''}>🏠 ${inPan ? 'En la despensa' : 'A la despensa'}</button><span class="sp"></span><button class="btn pri" data-act="prod-add" ${onList ? 'disabled' : ''}>${ic('cart')} ${onList ? 'Ya en la lista' : 'A la lista'}</button>`});
+    foot: `<button class="btn ghost" data-act="prod-pan" ${inPan ? 'disabled' : ''}>🏠</button><button class="btn ghost" data-act="px-open" data-n="${esc(h.n)}" data-e="${esc(h.e || '')}" data-c="${esc(h.c || '')}">💶 Apuntar precio</button><span class="sp"></span><button class="btn pri" data-act="prod-add" ${onList ? 'disabled' : ''}>${ic('cart')} ${onList ? 'Ya en la lista' : 'A la lista'}</button>`});
 }
 function donutCard(rows){
   const tot = sum(rows, r => r.v) || 1, R = 54, c = 2 * Math.PI * R; let off = 0;

@@ -24,6 +24,7 @@ function itemSheet(id){
     ${field('Pasillo', chips('c', CATS.map(c => [c.id, c.e + ' ' + c.n]), i.c))}
     ${S.lists.length > 1 ? field('Lista', chips('l', S.lists.map(l => [l.id, l.e + ' ' + l.n]), i.l)) : ''}
     <label class="tgl"><input type="checkbox" id="it-pan" ${inPan ? 'checked' : ''}><span></span>🏠 Controlarlo en la despensa</label>
+    <button class="btn sm" data-act="px-open" data-n="${esc(i.n)}" data-e="${esc(i.e)}" data-c="${esc(i.c)}">💶 Apuntar su precio</button>
     <div class="meta">${i.by ? `Lo añadió ${esc(pname(i.by))} · ${ago(i.at)}` : ''}${i.cart ? ` · en el carro${i.cby ? ' (' + esc(pname(i.cby)) + ')' : ''}` : ''}</div>`,
     foot: `<button class="btn ghost bad-t" data-act="it-del">${ic('trash')} Quitar</button><span class="sp"></span><button class="btn pri" data-act="it-save">Guardar</button>`});
 }
