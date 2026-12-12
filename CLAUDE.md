@@ -1,0 +1,26 @@
+# Cesta · notas para seguir trabajando
+
+App HTML autocontenida (sin CDN) en español. Estilo de la casa: navy/ámbar, Oswald solo para cifras + IBM Plex Sans (embebidas en base64). Modo claro por defecto, oscuro opcional. No poner nombres de persona en el código, en la consola ni en lo que se genera. El repositorio es público: nada de datos personales.
+
+## Estructura
+- `src/*.js` + `src/styles.css`, concatenados por `build.py` en este orden: catalog, core, ui, pages, actions, sync, ai, boot.
+  - `catalog.js`: pasillos (`CATS`) y catálogo de ~240 productos con emoji, sinónimos y unidad.
+  - `core.js`: estado, interpretar lo escrito (`parseOne`, `findProduct`), historial y predicciones («suele tocar»), precios.
+  - `pages.js`: Lista, Modo súper, Despensa, Menú, Gastos, Ajustes y bienvenida. `actions.js`: acciones y hojas de edición.
+  - `sync.js`: sincronización e invitación por enlace. `ai.js`: IA.
+- `build.py` → `dist/Cesta.html` (funciona con doble clic). `make_web.py` → versión instalable en la raíz (necesita Playwright para los iconos).
+- `tests/`: `test_smoke.py` (recorrido completo), `test_sync.py` (dos móviles contra un GitHub simulado), `test_ai.py` (API de Anthropic simulada), `test_offline.py`.
+
+## Compilar, probar y publicar
+```
+python3 build.py && python3 make_web.py
+for t in smoke sync ai offline; do python3 tests/test_$t.py; done
+git add -A && git commit -m "…" && git push
+```
+
+## Datos (no romper la compatibilidad)
+- Estado en localStorage `cesta.v1` (`blank()`/`migrate()` en core.js). Campos nuevos: valor por defecto en `blank()` y relleno en `migrate()`.
+- Sincronización con un repo privado, carpeta `cesta/`: `lista.json.gz` (rutas `it/`, `pres/`, `lst/`: cambia mucho), `base.json.gz` (`set`, `meta`, `per/`, `sto/`, `pan/`, `cat/`, `rec/`), `menu.json.gz` (`menu/<lunes>`), `compras-AAAA.json.gz` (`trip/AAAA/<id>`) = gzip de `{v:1, app:'cesta', p:{ruta: valor}, mt:{ruta: ms}}`. Gana la marca de tiempo más reciente; los borrados viajan como `mt` sin valor. `set.theme|me|list|guide|hintLong|lastBackup` son de cada móvil.
+- Con la app delante sondea cada 8 s (lista y súper) o 32 s (resto) con `If-None-Match` (los 304 no gastan cuota). Entre subidas deja ≥ 4 s.
+- Invitación: `#unir=<base64url de {o, r, t, h, k?, m?}>` (usuario, repo, clave de GitHub, nombre de la casa y, si se elige, clave de la IA). Se borra de la barra al abrirla.
+- La clave de la IA (`cesta.ai`) es de cada móvil y nunca viaja a GitHub. Modelos 5.5: sin `tool_choice` forzado; el esfuerzo va en `output_config.effort`. Apuntar y clasificar usan Haiku; el resto, el modelo elegido.
