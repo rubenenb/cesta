@@ -56,6 +56,10 @@ manifest = {
   "description": "Lista de la compra compartida, despensa, menú semanal y gastos.",
   "start_url": "./", "scope": "./", "display": "standalone", "orientation": "portrait",
   "background_color": "#f4f6fa", "theme_color": "#0f1b2e",
+  "shortcuts": [
+    {"name": "Añadir a la lista", "short_name": "Añadir", "url": "./#lista", "icons": [{"src": "icons/icon-192.png", "sizes": "192x192"}]},
+    {"name": "Modo súper", "short_name": "Súper", "url": "./#super", "icons": [{"src": "icons/icon-192.png", "sizes": "192x192"}]}
+  ],
   "icons": [
     {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
     {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},

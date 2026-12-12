@@ -121,7 +121,7 @@ function ghSchedule(ms = 2500){
   clearTimeout(GH_T); GH_T = setTimeout(() => ghSync(), wait);
 }
 async function ghSync(opts = {}){
-  if(!GH || !GZ_OK) return false;
+  if(!GH || !GZ_OK || (S && S.demo)) return false;
   if(GH_BUSY){ GH_AGAIN = true; return false; }
   if(navigator.onLine === false){ setStat('offline', 'Sin conexión: se subirá al volver.'); return false; }
   GH_BUSY = true; clearTimeout(GH_T); if(!opts.quiet) setStat('busy');
@@ -217,7 +217,7 @@ async function ghCheck(cfg){
   const r = await ghFetch('GET', '', {cfg});
   if(r.status === 404) throw ghErr('repo', `No encuentro «${cfg.owner}/${cfg.repo}», o la clave no tiene acceso a ese repositorio.`);
   if(!r.ok) throw ghErr('http', 'GitHub respondió ' + r.status + '.');
-  if(!(await r.json()).private) throw ghErr('public', 'Ese repositorio es público: cualquiera podría ver vuestra compra. Hazlo privado (Settings → Danger Zone → Change visibility) y vuelve a conectar.');
+  if(!(await r.json()).private) throw ghErr('public', 'Ese repositorio es público: cualquiera podría ver su compra. Hazlo privado (Settings → Danger Zone → Change visibility) y vuelve a conectar.');
 }
 async function ghConnect(){
   const msg = t => { const el = $('#gh-msg'); if(el){ el.className = 'note bad-t'; el.textContent = t; } };
@@ -277,10 +277,10 @@ async function joinWith(o){
 }
 function inviteSheet(){
   const has = !!aiCfg().key;
-  const body = withAI => `<p class="lead-s">Manda este enlace a la otra persona (por WhatsApp, por ejemplo) y que lo abra en su móvil. Se conectará a vuestra lista sin tener que configurar nada.</p>
+  const body = withAI => `<p class="lead-s">Manda este enlace a la otra persona (por WhatsApp, por ejemplo) y que lo abra en su móvil. Se conectará a su lista sin tener que configurar nada.</p>
     <div class="linkbox" id="inv-l">${esc(inviteLink(withAI))}</div>
     ${has ? `<label class="tgl"><input type="checkbox" id="inv-ai" ${withAI ? 'checked' : ''} data-ch="inv-ai"><span></span>Incluir también la clave de la IA (usará tu saldo de la API)</label>` : ''}
-    <div class="note">⚠️ El enlace incluye la clave de acceso a vuestro repositorio de la compra (solo a ese). Mándalo solo a quien vaya a usar la lista. Si se pierde, borra la clave en GitHub y crea otra.</div>`;
+    <div class="note">⚠️ El enlace incluye la clave de acceso a su repositorio de la compra (solo a ese). Mándalo solo a quien vaya a usar la lista. Si se pierde, borra la clave en GitHub y crea otra.</div>`;
   openSheet({title: 'Invitar a la lista', body: body(false), foot: `<button class="btn" data-act="inv-copy">Copiar</button><span class="sp"></span>${navigator.share ? `<button class="btn pri" data-act="inv-share">${ic('share')} Enviar</button>` : ''}`});
   UI.invBody = body;
 }
@@ -313,6 +313,7 @@ function paintSync(){
   const w = $('#wl-msg'); if(w && GSTAT.msg) w.textContent = GSTAT.msg;
 }
 function syncSection(){
+  if(S.demo) return `<section class="card"><h3>Compartir y sincronizar</h3><p class="dim">Los datos de ejemplo no se sincronizan. Para compartir la lista con su pareja, empiecen con los suyos.</p><button class="btn pri" data-act="demo-exit">Empezar con los míos</button></section>`;
   if(GH) return `<section class="card"><h3>Compartir y sincronizar</h3>
     <div class="kv"><span>Repositorio</span><b>${esc(GH.owner)}/${esc(GH.repo)}</b></div>
     <div class="kv"><span>Estado</span><span id="sync-st2">${esc(syncLabel())}</span></div>

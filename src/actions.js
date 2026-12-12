@@ -158,12 +158,12 @@ Object.assign(ACT, {
 });
 function finishSheet(){
   const cart = inCart(), pend = pending();
-  if(!cart.length) return toast('Primero toca en la lista lo que habéis cogido.');
+  if(!cart.length) return toast('Primero toca en la lista lo que han cogido.');
   const st = UI.superStore || S.set.store || defStore(), est = estimate(cart, st);
   UI.ticket = null;
   openSheet({title: 'Terminar la compra', body: `
     <p class="dim">${cart.length} ${cart.length === 1 ? 'producto' : 'productos'} en el carro${pend.length ? ` · ${pend.length} siguen en la lista para la próxima` : ''}.</p>
-    ${field('¿Dónde habéis comprado?', chips('fs', S.stores.map(s => [s.id, esc(s.e) + ' ' + esc(s.n)]), st))}
+    ${field('¿Dónde han comprado?', chips('fs', S.stores.map(s => [s.id, esc(s.e) + ' ' + esc(s.n)]), st))}
     ${field('Total pagado', `<div class="money"><input id="fin-tot" inputmode="decimal" placeholder="0,00" aria-label="Total pagado"><span>€</span></div>`)}
     ${est.known ? `<div class="note" style="margin-top:-6px">Según precios anteriores, unos <b>${fmt(est.tot)}</b> (${est.known} de ${cart.length} productos).</div>` : ''}
     ${S.people.length > 1 ? field('¿Quién ha pagado?', chips('fp', S.people.map(p => [p.id, avatar(p.id) + ' ' + esc(p.n)]), S.set.me)) : ''}
@@ -199,8 +199,10 @@ function saveTrip(){
   if(S.pres[S.set.me] && S.pres[S.set.me].on) S.pres[S.set.me] = {on: 0, at: Date.now()};
   wake(false); closeSheet();
   if(UI.page === 'super') location.hash = '#lista';
+  S.items.forEach(i => { delete i.as; });
+  UI.mine = null;
   commit({fast: true});
-  toast(`🧾 Compra guardada${tot ? ' · ' + fmt(tot) : ''}. ¡Buen trabajo!`);
+  setTimeout(() => tripDone(trip), 140);
 }
 
 /* ---------- despensa ---------- */
@@ -265,7 +267,7 @@ function slotSheet(slot){
   UI.edit = {slot, e: x.e || '🍽️'};
   const recs = [...S.recipes].sort((a, b) => a.n.localeCompare(b.n, 'es'));
   openSheet({title: `${DOWL[d]} · ${sl[1]}`, body: `
-    <div class="ed-top"><button class="ed-e" data-act="emo-toggle">${esc(UI.edit.e)}</button><input class="inp big" id="sl-n" value="${esc(x.n || '')}" placeholder="¿Qué vais a comer?" data-enter="slot-save"></div>
+    <div class="ed-top"><button class="ed-e" data-act="emo-toggle">${esc(UI.edit.e)}</button><input class="inp big" id="sl-n" value="${esc(x.n || '')}" placeholder="¿Qué van a comer?" data-enter="slot-save"></div>
     <div id="emo-box" class="hidden">${emojiPicker(UI.edit.e)}</div>
     ${recs.length ? field('Platos de la casa', `<div class="chips wrap">${recs.map(r => `<button class="chip" data-act="slot-rec" data-id="${esc(r.id)}">${esc(r.e || '🍽️')} ${esc(r.n)}</button>`).join('')}</div>`) : ''}
     ${field('Raciones', `<input class="inp" id="sl-sv" inputmode="numeric" value="${esc(x.sv || Math.max(2, S.people.length))}" style="max-width:110px">`)}`,
@@ -290,7 +292,9 @@ function recBody(){
     <h4 class="sub-h">Ingredientes</h4>
     <div class="ings">${r.ing.length ? r.ing.map((g, k) => `<div class="ing"><span class="ie">${esc(g.e || emojiFor(g.n, g.c))}</span><input class="inp" data-ing="${k}" data-k="n" value="${esc(g.n)}" aria-label="Ingrediente"><input class="inp q" data-ing="${k}" data-k="q" value="${g.q != null ? esc(numTxt(g.q)) : ''}" inputmode="decimal" placeholder="cant."><select class="inp u" data-ing="${k}" data-k="u">${UNITS.map(([v, t]) => `<option value="${v}" ${v === (g.u || '') ? 'selected' : ''}>${v ? t : '—'}</option>`).join('')}</select><button class="icon-btn" data-act="ing-del" data-i="${k}" aria-label="Quitar">${ic('x')}</button></div>`).join('') : '<div class="dim">Sin ingredientes todavía.</div>'}</div>
     <div class="ing-add"><input class="inp" id="ing-new" placeholder="Añadir: 500 g de pollo, 1 cebolla…" data-enter="ing-add" enterkeyhint="done"><button class="btn" data-act="ing-add">${ic('plus')}</button></div>
-    ${aiOn() ? `<button class="btn ai-b wide" data-act="ai-rec">${ic('spark')} ${r.ing.length ? 'Revisar' : 'Rellenar'} ingredientes con IA</button>` : ''}`;
+    ${aiOn() ? `<button class="btn ai-b wide" data-act="ai-rec">${ic('spark')} ${r.ing.length ? 'Revisar' : 'Rellenar'} ingredientes con IA</button>` : ''}
+    ${(r.st || []).length ? `<h4 class="sub-h">Cómo se hace${r.tm ? ` <small>· ${esc(r.tm)}</small>` : ''}</h4><ol class="steps">${r.st.map(x => `<li>${esc(x)}</li>`).join('')}</ol>` : ''}
+    ${aiOn() ? `<button class="btn wide" data-act="ai-steps">${ic('spark')} ${(r.st || []).length ? 'Reescribir la receta' : 'Receta paso a paso'}</button>` : ''}`;
 }
 function recRead(){
   const r = UI.rec; if(!r) return;
@@ -331,7 +335,7 @@ Object.assign(ACT, {
     const noRec = menuDishes(w).filter(x => { const r = recipeOf(x); return !r || !(r.ing || []).length; });
     if(noRec.length && aiOn()){ const ok = await aiFillDishes(noRec); if(!ok) return; }
     const miss = menuMissing(w);
-    if(!miss.length){ toast(noRec.length && !aiOn() ? 'Los platos no tienen ingredientes apuntados todavía.' : 'Ya tenéis todo: está en la lista o en casa. 👌'); return; }
+    if(!miss.length){ toast(noRec.length && !aiOn() ? 'Los platos no tienen ingredientes apuntados todavía.' : 'Ya tienen todo: está en la lista o en casa. 👌'); return; }
     const res = addParsed(miss.map(g => ({n: g.n, q: g.q ? Math.round(g.q * 100) / 100 : null, u: g.u, e: g.e, c: g.c, nt: g.dishes.size === 1 ? [...g.dishes][0] : ''})), 'menu');
     commit({fast: true}); toast(`🍽️ ${addMsg(res)} desde el menú`);
   },
@@ -387,7 +391,7 @@ function storeSheet(id){
   UI.edit = {id, e: s ? s.e : '🏪', ord: (s ? s.ord : CAT_IDS).slice()};
   const body = () => `<div class="ed-top"><button class="ed-e" data-act="emo-toggle">${esc(UI.edit.e)}</button><input class="inp big" id="st-n" value="${esc(s ? s.n : '')}" placeholder="Nombre del súper"></div>
     <div id="emo-box" class="hidden"><div class="emo">${'🟢🔵🔷🔴🟥🟩🟡🟠🟣🟤⚫🧺🏪🛒💊🥖🐟🥩🧀🍎'.match(/\p{Extended_Pictographic}/gu).map(e => `<button data-act="emo" data-v="${e}">${e}</button>`).join('')}</div></div>
-    <h4 class="sub-h">Orden de los pasillos</h4><div class="note" style="margin-top:-4px">Ponlos en el orden en que recorréis la tienda.</div>
+    <h4 class="sub-h">Orden de los pasillos</h4><div class="note" style="margin-top:-4px">Ponlos en el orden en que recorren la tienda.</div>
     <div class="ord" id="st-ord">${ordRows()}</div>`;
   openSheet({title: s ? 'Supermercado' : 'Nuevo supermercado', body: body(), foot: `${s && S.stores.length > 1 ? `<button class="btn ghost bad-t" data-act="st-del">${ic('trash')}</button>` : ''}<span class="sp"></span><button class="btn pri" data-act="st-save">Guardar</button>`});
 }
@@ -430,7 +434,7 @@ Object.assign(ACT, {
     S.set.guide = true; location.hash = '#lista'; commit();
     toast(`¡Hola, ${esc(n)}! Toca los productos para añadirlos a la lista.`);
   },
-  'wl-iam': el => { S.set.me = el.dataset.id; S.set.guide = true; UI.invite = null; save({quiet: true}); location.hash = '#lista'; render(); toast(`¡Hola, ${esc(pname(el.dataset.id))}! Ya compartís la lista.`); },
+  'wl-iam': el => { S.set.me = el.dataset.id; S.set.guide = true; UI.invite = null; save({quiet: true}); location.hash = '#lista'; render(); toast(`¡Hola, ${esc(pname(el.dataset.id))}! Ya comparten la lista.`); },
   'wl-newme': () => { const n = ($('#wl-new') || {}).value || ''; if(!n.trim()) return toast('Escribe tu nombre.'); const p = {id: uid(), n: n.trim(), col: PALETTE[S.people.length % PALETTE.length], likes: '', no: '', avoid: ''}; S.people.push(p); S.set.me = p.id; S.set.guide = true; UI.invite = null; location.hash = '#lista'; commit(); },
 });
 Object.assign(CH, {
@@ -468,7 +472,7 @@ function bindEvents(){
     if(el.dataset && el.dataset.enter && ACT[el.dataset.enter]){ e.preventDefault(); ACT[el.dataset.enter](el); }
   });
   addEventListener('hashchange', () => {
-    closeSheet();
+    closeSheet(); if(UI.story) closeStory();
     const h = location.hash.slice(1);
     if(h === 'super'){ UI.superStore = UI.superStore || S.set.store || defStore(); setPres(true, UI.superStore); wake(true); }
     else if(LAST_PAGE === 'super'){ setPres(false); wake(false); }

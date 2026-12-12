@@ -62,8 +62,8 @@ const PALETTE = ['#f2a93b', '#5f84d1', '#2e9e5b', '#c75b8e', '#159a9a', '#d4544d
 const DEF_STORES = [['Mercadona', '🟢'], ['Lidl', '🔵'], ['Carrefour', '🔷'], ['Dia', '🔴'], ['Alcampo', '🟥'], ['Ahorramás', '🟩'], ['Mercado o frutería', '🧺'], ['Otro', '🏪']];
 function blank(){
   return {
-    v: 1, created: today(),
-    set: {home: 'Casa', autoLow: true, theme: 'light', me: '', list: 'main', guide: false, hintLong: false, lastBackup: ''},
+    v: 1, created: today(), demo: false,
+    set: {home: 'Casa', autoLow: true, budget: 0, theme: 'light', me: '', list: 'main', guide: false, hintLong: false, lastBackup: ''},
     people: [], lists: [{id: 'main', n: 'Compra', e: '🛒'}],
     items: [], catalog: [], pantry: [], recipes: [], menu: {}, trips: [], pres: {},
     stores: DEF_STORES.map(([n, e], i) => ({id: 's' + i, n, e, ord: CAT_IDS.slice()})),
@@ -85,7 +85,7 @@ function load(){ try{ S = migrate(JSON.parse(localStorage.getItem(KEY) || 'null'
 function save(opts = {}){
   HCACHE = null; KIDX = null;
   try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){ toast('No se ha podido guardar en este dispositivo (memoria llena).'); }
-  if(!opts.quiet && typeof ghSchedule === 'function') ghSchedule(opts.fast ? 900 : 2500);
+  if(!opts.quiet && !S.demo && typeof ghSchedule === 'function') ghSchedule(opts.fast ? 900 : 2500);
 }
 const commit = (opts) => { save(opts); render(); };
 

@@ -26,7 +26,13 @@ def answer(body):
     msg = body['messages'][0]['content']
     has_img = isinstance(msg, list) and any(x.get('type') == 'image' for x in msg)
     if not tools: return {'content': [{'type': 'text', 'text': 'Este mes lleváis **31,45 €** en 2 compras.'}], 'stop_reason': 'end_turn', 'usage': {'input_tokens': 100, 'output_tokens': 20}}
+    if 'poner_menu' in tools:
+        last = body['messages'][-1]['content']
+        if isinstance(last, list) and any(x.get('type') == 'tool_result' for x in last):
+            return {'content': [{'type': 'text', 'text': 'Listo: añadí **queso y vino** a la lista.'}], 'stop_reason': 'end_turn', 'usage': {'input_tokens': 50, 'output_tokens': 10}}
+        return tu('anadir_lista', {'items': [{'n': 'Queso curado', 'c': 'cha', 'e': '🧀'}, {'n': 'Vino', 'q': 2, 'u': 'botella', 'c': 'beb', 'e': '🍷'}]})
     t = tools[0]
+    if t == 'receta': return tu('receta', {'tiempo': '30 min', 'pasos': ['Corta el pollo.', 'Dora la cebolla.', 'Añade el curry y la nata.', 'Sirve con el arroz.']})
     if t == 'lista' and has_img: return tu('lista', {'items': [{'n': 'Plátanos', 'c': 'fru', 'e': '🍌'}, {'n': 'Detergente', 'c': 'lim', 'e': '🧺', 'nt': 'el de siempre'}], 'nota': 'He leído 2 productos.'})
     if t == 'lista': return tu('lista', {'items': [{'n': 'Leche', 'q': 6, 'u': 'L', 'c': 'lac', 'e': '🥛', 'nt': 'sin lactosa'}, {'n': 'Copos de avena', 'c': 'dul', 'e': '🌾'}, {'n': 'Fresas', 'c': 'fru', 'e': '🍓'}, {'n': 'Lentejas', 'c': 'des', 'e': '🫘', 'urg': True}]})
     if t == 'ticket': return tu('ticket', {'tienda': 'MERCADONA S.A.', 'fecha': '2026-12-11', 'total': 19.32, 'lineas': [
@@ -160,6 +166,21 @@ with sync_playwright() as p:
     assert pg.evaluate('S.catalog.some(p => p.n === "Kombucha de jengibre")')
     pg.fill('#add-q', 'kombucha de jengibre'); pg.wait_for_timeout(100)
     assert 'Kombucha' in pg.inner_text('#add-sug'), 'aprendido para la próxima'
+    # 9) asistente conversacional que actúa
+    pg.fill('#add-q', ''); pg.click('.ai-btn'); pg.wait_for_timeout(250)
+    pg.fill('#chat-in', 'añade queso y un par de botellas de vino'); pg.click('[data-act="chat-send"]')
+    pg.wait_for_selector('.msg.chip'); pg.wait_for_function('!AIC_BUSY'); pg.wait_for_timeout(100)
+    assert pg.evaluate('S.items.some(i => i.n === "Vino" && i.q === 2 && i.src === "ai")') and pg.evaluate('S.items.some(i => i.n === "Queso curado")')
+    assert '<b>queso y vino</b>' in pg.inner_html('#chat-log') and pg.locator('.msg.me').count() == 1
+    shot(pg, '27-ia-chat')
+    pg.click('.sh-h [data-act="sheet-close"]'); pg.wait_for_timeout(300)
+    assert pg.locator('.tile:has-text("Vino")').count() == 1, 'la lista se repinta al cerrar'
+    # 10) receta paso a paso
+    pg.goto(URL + '#menu'); pg.wait_for_timeout(200)
+    pg.click('.rec >> nth=0'); pg.wait_for_timeout(200); pg.click('[data-act="ai-steps"]'); pg.wait_for_selector('.steps li')
+    assert pg.locator('.steps li').count() == 4
+    pg.click('[data-act="rec-save"]'); pg.wait_for_timeout(200)
+    assert pg.evaluate('S.recipes.some(r => (r.st || []).length === 4 && r.tm === "30 min")')
     print('llamadas:', [(c['tool'], c['model'].replace('claude-', ''), c['effort']) for c in CALLS])
     print('uso:', pg.evaluate('aiCfg().usage'))
     b.close()

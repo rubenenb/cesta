@@ -13,12 +13,17 @@ function pgLista(){
   let h = `<div class="lchips">${chipsL}</div>`;
   h += `<div class="addbar"><div class="addq">${ic('search')}<input id="add-q" type="search" placeholder="¿Qué hace falta?" autocomplete="off" autocorrect="off" enterkeyhint="done" data-in="add-q" aria-label="Añadir a la lista"><button class="mic" data-act="voice" aria-label="Dictar">${ic('mic')}</button></div><button class="ai-btn" data-act="ai-open" aria-label="Asistente con IA">${ic('spark')}</button></div><div id="add-sug" class="add-sug"></div>`;
   if(shop.length) h += `<div class="pres">🛒 <span><b>${esc(shop.map(p => p.n).join(' y '))}</b> ${shop.length > 1 ? 'están' : 'está'} en ${esc(storeName(S.pres[shop[0].id].s))}. Lo que añadas ahora le aparece al momento.</span></div>`;
+  if(pend.length >= 3){
+    const est = estimate(pend, defStore()), sc = storeCompare(pend), urg = pend.filter(i => i.urg).length;
+    const bits = [est.known >= 2 ? `<span>💶 ≈ <b>${fmt(est.tot)}</b></span>` : '', urg ? `<span>🔥 <b>${urg}</b> urgente${urg > 1 ? 's' : ''}</span>` : '', sc ? `<span class="good">💡 ${fmt(sc.save)} menos en <b>${esc(storeName(sc.best))}</b></span>` : ''].filter(Boolean);
+    if(bits.length) h += `<div class="lstrip">${bits.join('')}</div>`;
+  }
   if(pend.length){
     h += sec(`Por comprar <span class="n">${pend.length}</span>`, `<a class="btn pri sm" href="#super">${ic('play')} Modo súper</a>`);
     h += `<div class="tiles">${groupByCat(pend, defStore()).flatMap(([, arr]) => arr).map(i => tile(i)).join('')}</div>`;
     if(!S.set.hintLong) h += `<div class="hint">Toca un producto cuando lo cojas. <b>Mantén pulsado</b> para cambiar la cantidad, poner una nota o marcarlo como urgente. <button class="lnk" data-act="hint-ok">Entendido</button></div>`;
   } else {
-    h += `<div class="empty big"><div class="em">🧺</div><b>${cart.length ? '¡Todo en el carro!' : 'La lista está vacía'}</b><p>${cart.length ? 'Cuando acabéis, pulsa «Terminar compra» para guardarla en el historial.' : 'Escribe arriba o toca los productos de abajo.' + (others().length ? ` Lo que añadas le aparece a ${esc(others().map(p => p.n).join(' y '))} en su móvil.` : '')}</p></div>`;
+    h += `<div class="empty big"><div class="em">🧺</div><b>${cart.length ? '¡Todo en el carro!' : 'La lista está vacía'}</b><p>${cart.length ? 'Cuando acaben, pulsen «Terminar compra» para guardarla en el historial.' : 'Escribe arriba o toca los productos de abajo.' + (others().length ? ` Lo que añadas le aparece a ${esc(others().map(p => p.n).join(' y '))} en su móvil.` : '')}</p></div>`;
   }
   if(cart.length){
     h += sec(`En el carro <span class="n">${cart.length}</span>`, `<button class="btn sm" data-act="finish">${ic('check')} Terminar compra</button>`, 'cart-h');
@@ -57,7 +62,9 @@ function addSuggest(q){
 
 /* ---------- MODO SÚPER ---------- */
 function pgSuper(){
-  const st = UI.superStore || defStore(), pend = pending(), cart = inCart(), all = pend.length + cart.length;
+  const st = UI.superStore || defStore(), pendAll = pending(), cart = inCart(), all = pendAll.length + cart.length;
+  const mate = others()[0], split = !!mate && pendAll.some(i => i.as), view = split ? (UI.mine || 'me') : 'all';
+  const pend = view === 'me' ? pendAll.filter(i => !i.as || i.as === S.set.me) : view === 'o' ? pendAll.filter(i => !i.as || i.as === mate.id) : pendAll;
   const est = estimate(pend.concat(cart), st), estCart = estimate(cart, st);
   const shop = shoppingNow().filter(p => p.id !== S.set.me);
   let h = `<div class="sup-top"><div class="sup-row"><button class="icon-btn" data-act="super-exit" aria-label="Salir">${ic('left')}</button><div class="sup-t"><b>${esc(curList().e)} ${esc(curList().n)}</b><span>${cart.length} de ${all} en el carro${est.known ? ` · carro ≈ ${fmt(estCart.tot)}` : ''}</span></div><button class="icon-btn" data-act="voice" aria-label="Dictar">${ic('mic')}</button></div>
@@ -65,7 +72,10 @@ function pgSuper(){
     <div class="stores">${S.stores.map(s => `<button class="chip ${s.id === st ? 'on' : ''}" data-act="super-store" data-id="${esc(s.id)}">${esc(s.e)} ${esc(s.n)}</button>`).join('')}</div></div>`;
   h += `<div class="sup-add"><input id="add-q" type="search" placeholder="¿Algo más? Escríbelo aquí" autocomplete="off" enterkeyhint="done" data-in="add-q"></div><div id="add-sug" class="add-sug"></div>`;
   if(shop.length) h += `<div class="pres">👋 <span><b>${esc(shop.map(p => p.n).join(' y '))}</b> también está comprando ahora.</span></div>`;
-  if(!pend.length) h += `<div class="empty big"><div class="em">${all ? '🎉' : '🧺'}</div><b>${all ? '¡Ya está todo!' : 'No hay nada en la lista'}</b><p>${all ? 'Guarda la compra para llevar el historial y los gastos.' : 'Sal del modo súper y añade productos.'}</p></div>`;
+  if(split){ const nm = pendAll.filter(i => !i.as || i.as === S.set.me).length, no = pendAll.filter(i => !i.as || i.as === mate.id).length;
+    h += `<div class="splitbar">${ic('people')}<div class="chips"><button class="chip ${view === 'me' ? 'on' : ''}" data-act="split-view" data-v="me">Lo mío · ${nm}</button><button class="chip ${view === 'o' ? 'on' : ''}" data-act="split-view" data-v="o">${esc(mate.n)} · ${no}</button><button class="chip ${view === 'all' ? 'on' : ''}" data-act="split-view" data-v="all">Todo</button></div><button class="lnk" data-act="split-off">Quitar</button></div>`; }
+  else if(mate && pendAll.length >= 4) h += `<button class="banner-btn split" data-act="split">👥 <span><b>¿Compran los dos a la vez?</b> Repartan la lista por pasillos y acaben en la mitad de tiempo</span><span class="go">Repartir ${ic('right')}</span></button>`;
+  if(!pend.length) h += `<div class="empty big"><div class="em">${all ? '🎉' : '🧺'}</div><b>${all ? (pendAll.length ? '¡Tu parte está lista!' : '¡Ya está todo!') : 'No hay nada en la lista'}</b><p>${all ? 'Guarda la compra para llevar el historial y los gastos.' : 'Sal del modo súper y añade productos.'}</p></div>`;
   for(const [c, arr] of groupByCat(pend, st)) h += catHead(c, arr.length) + `<div class="srows">${arr.map(i => srow(i, st)).join('')}</div>`;
   if(cart.length) h += `<details class="cartbox" ${pend.length ? '' : 'open'}><summary>${ic('check')} En el carro (${cart.length}) <span class="dim">toca uno para devolverlo a la lista</span></summary><div class="srows">${cart.sort((a, b) => b.cart - a.cart).map(i => srow(i, st)).join('')}</div></details>`;
   h += `<div class="sup-foot"><button class="btn pri wide" data-act="finish" ${cart.length ? '' : 'disabled'}>${ic('check')} Terminar compra${cart.length ? ` · ${cart.length}` : ''}</button></div>`;
@@ -85,19 +95,19 @@ function pgCasa(){
   const P = S.pantry, f = UI.panF, t = today();
   const soon = p => p.exp && diffD(t, p.exp) <= 3;
   const cnt = k => P.filter(p => p.st === k).length;
-  let h = `<div class="ph"><div><h1>Despensa</h1><div class="sub">Lo básico que siempre queréis tener en casa. Toca para marcar cómo va.</div></div></div>`;
+  let h = `<div class="ph"><div><h1>Despensa</h1><div class="sub">Lo básico que siempre quieren tener en casa. Toca para marcar cómo va.</div></div></div>`;
   h += `<div class="pstrip">${['ok', 'low', 'out'].map(k => `<button class="${f === k ? 'on' : ''}" data-act="pan-f" data-v="${k}"><span>${PST[k].e}</span><b>${cnt(k)}</b><small>${PST[k].t}</small></button>`).join('')}<button class="${f === 'exp' ? 'on' : ''}" data-act="pan-f" data-v="exp"><span>⏳</span><b>${P.filter(soon).length}</b><small>Caduca pronto</small></button></div>`;
   const miss = P.filter(p => p.st !== 'ok' && !S.items.some(i => !i.cart && sameName(i.n, p.n)));
   if(miss.length) h += `<button class="banner-btn" data-act="pan-all">🛒 <span><b>${miss.length} ${miss.length === 1 ? 'cosa se está acabando' : 'cosas se están acabando'}</b> y no ${miss.length === 1 ? 'está' : 'están'} en la lista</span><span class="go">Añadir ${ic('right')}</span></button>`;
   const shown = P.filter(p => !f || (f === 'exp' ? soon(p) : p.st === f));
-  if(!P.length) h += `<div class="empty big"><div class="em">🏠</div><b>Aún no hay básicos</b><p>Añade lo que nunca debe faltar en casa (leche, huevos, aceite, papel…). Cuando marquéis que algo se acaba, pasa solo a la lista.</p></div>`;
+  if(!P.length) h += `<div class="empty big"><div class="em">🏠</div><b>Aún no hay básicos</b><p>Añade lo que nunca debe faltar en casa (leche, huevos, aceite, papel…). Cuando marquen que algo se acaba, pasa solo a la lista.</p></div>`;
   else if(!shown.length) h += `<div class="empty">Nada en este filtro. <button class="lnk" data-act="pan-f" data-v="${esc(f)}">Ver todo</button></div>`;
   const rank = {out: 0, low: 1, ok: 2};
   if(shown.length) h += `<div class="tiles">${groupByCat(shown).flatMap(([, arr]) => arr).sort((a, b) => rank[a.st] - rank[b.st]).map(p => panTile(p)).join('')}</div>`;
   h += `<div class="row-btns"><button class="btn" data-act="pan-add">${ic('plus')} Añadir a la despensa</button>${aiOn() ? `<button class="btn ai-b" data-act="ai-cook">${ic('spark')} ¿Qué cocinamos con lo que hay?</button>` : ''}</div>`;
   const inP = new Set(P.map(p => sing(p.n)));
   const sugg = [...hist().values()].filter(x => x.dates.length >= 2 && !inP.has(x.k)).sort((a, b) => b.dates.length - a.dates.length).slice(0, 12);
-  if(sugg.length) h += sec('Lo compráis a menudo', '<span class="dim">Toca para tenerlo controlado</span>') + `<div class="tiles sug">${sugg.map(x => ptile(x, {act: 'pan-quick', sub: x.dates.length + ' compras'})).join('')}</div>`;
+  if(sugg.length) h += sec('Lo compran a menudo', '<span class="dim">Toca para tenerlo controlado</span>') + `<div class="tiles sug">${sugg.map(x => ptile(x, {act: 'pan-quick', sub: x.dates.length + ' compras'})).join('')}</div>`;
   if(P.length) h += `<div class="note">${S.set.autoLow ? 'Cuando algo pasa a <b>Queda poco</b> o <b>Se acabó</b>, se añade solo a la lista.' : 'Lo que se acaba no se añade solo a la lista (puedes cambiarlo en Ajustes).'} Al terminar una compra, lo comprado vuelve a <b>Hay</b>.</div>`;
   return h;
 }
@@ -140,7 +150,7 @@ function pgMenu(){
   const w = weekOf(), t = today(), m = menuWeek(w), end = addD(w, 6);
   const dishes = menuDishes(w), noRec = dishes.filter(x => { const r = recipeOf(x); return !r || !(r.ing || []).length; });
   const miss = menuMissing(w);
-  let h = `<div class="ph"><div><h1>Menú</h1><div class="sub">Planificad la semana y pasad los ingredientes a la lista con un toque.</div></div></div>`;
+  let h = `<div class="ph"><div><h1>Menú</h1><div class="sub">Planifiquen la semana y pasen los ingredientes a la lista con un toque.</div></div></div>`;
   h += `<div class="weeknav"><button class="icon-btn" data-act="week" data-n="-7" aria-label="Semana anterior">${ic('left')}</button><b>${shortDate(w)} – ${shortDate(end)}</b><button class="icon-btn" data-act="week" data-n="7" aria-label="Semana siguiente">${ic('right')}</button>${w !== monday(t) ? '<button class="btn sm ghost" data-act="week-now">Esta semana</button>' : ''}</div>`;
   h += `<div class="row-btns">${aiOn() ? `<button class="btn ai-b" data-act="ai-menu">${ic('spark')} Proponer menú</button>` : ''}<button class="btn pri" data-act="menu-to-list" data-w="${w}" ${dishes.length ? '' : 'disabled'}>${ic('cart')} Ingredientes a la lista${miss.length ? ` · ${miss.length}` : ''}</button></div>`;
   if(noRec.length && dishes.length) h += `<div class="note">${noRec.length === 1 ? '1 plato no tiene' : noRec.length + ' platos no tienen'} ingredientes apuntados${aiOn() ? ': al pasar a la lista, la IA los calcula.' : '. Ábrelos en «Platos de la casa» para apuntarlos.'}</div>`;
@@ -149,7 +159,7 @@ function pgMenu(){
     return `<div class="day ${isT ? 'today' : ''} ${day < t ? 'past' : ''}"><div class="dh"><b>${DOWL[d]}</b><span>${shortDate(day)}${isT ? ' · hoy' : ''}</span></div>${SLOTS.map(([k, n, e]) => { const x = m[d + k]; return `<button class="slot ${x && x.n ? 'set' : ''}" data-act="slot" data-s="${d + k}"><span class="sl">${e} ${n}</span>${x && x.n ? `<span class="sd">${esc(x.e || '🍽️')} ${esc(x.n)}</span>` : `<span class="sd add">${ic('plus')}</span>`}</button>`; }).join('')}</div>`;
   }).join('')}</div>`;
   h += sec('Platos de la casa', `<button class="btn sm" data-act="rec-new">${ic('plus')} Nuevo plato</button>`);
-  if(!S.recipes.length) h += `<div class="empty">Guardad aquí vuestros platos con sus ingredientes. Al ponerlos en el menú, la lista se hace sola.</div>`;
+  if(!S.recipes.length) h += `<div class="empty">Guarden aquí sus platos con sus ingredientes. Al ponerlos en el menú, la lista se hace sola.</div>`;
   else h += `<div class="recs">${[...S.recipes].sort((a, b) => a.n.localeCompare(b.n, 'es')).map(r => `<button class="rec" data-act="rec-edit" data-id="${esc(r.id)}"><span class="re">${esc(r.e || '🍽️')}</span><span class="rn">${esc(r.n)}</span><span class="rq">${(r.ing || []).length ? (r.ing.length + ' ingredientes') : 'sin ingredientes'}${r.sv ? ' · ' + r.sv + ' rac.' : ''}</span></button>`).join('')}</div>`;
   return h;
 }
@@ -160,11 +170,12 @@ function pgGastos(){
   const prevM = mm => { const [y, mo] = mm.split('-').map(Number); return mo === 1 ? (y - 1) + '-12' : y + '-' + pad(mo - 1); };
   const nextM = mm => { const [y, mo] = mm.split('-').map(Number); return mo === 12 ? (y + 1) + '-01' : y + '-' + pad(mo + 1); };
   const T = tripsOfMonth(m).sort((a, b) => b.d < a.d ? -1 : b.d > a.d ? 1 : (b.t || 0) - (a.t || 0));
-  const tot = sum(T, x => x.tot), withTot = T.filter(x => x.tot > 0), prev = sum(tripsOfMonth(prevM(m)), x => x.tot);
+  const tot = sum(T, x => x.tot), withTot = T.filter(x => x.tot > 0), vs = monthVs(m), prev = vs.v;
   const [y, mo] = m.split('-').map(Number);
-  let h = `<div class="ph"><div><h1>Gastos</h1><div class="sub">Vuestras compras, lo que cuestan y dónde.</div></div></div>`;
+  let h = `<div class="ph"><div><h1>Gastos</h1><div class="sub">Sus compras, lo que cuestan y dónde.</div></div></div>`;
   h += `<div class="weeknav"><button class="icon-btn" data-act="month" data-v="${prevM(m)}" aria-label="Mes anterior">${ic('left')}</button><b>${cap1(MES[mo - 1])} ${y}</b><button class="icon-btn" data-act="month" data-v="${nextM(m)}" aria-label="Mes siguiente" ${m >= mNow ? 'disabled' : ''}>${ic('right')}</button></div>`;
-  h += `<section class="hero"><div class="hl">Gastado en la compra</div><div class="hv">${fmt(tot)}</div><div class="hs">${T.length ? `${T.length} ${T.length === 1 ? 'compra' : 'compras'}${withTot.length ? ` · ${fmt(tot / withTot.length)} de media` : ''}` : 'Sin compras este mes'}${prev > 0 && tot > 0 ? ` · <span class="${tot > prev ? 'up' : 'dn'}">${tot > prev ? '▲' : '▼'} ${fmt0(Math.abs(tot - prev))} vs mes anterior</span>` : ''}</div></section>`;
+  h += `<section class="hero"><div class="hl">Gastado en la compra</div><div class="hv">${fmt(tot)}</div><div class="hs">${T.length ? `${T.length} ${T.length === 1 ? 'compra' : 'compras'}${withTot.length ? ` · ${fmt(tot / withTot.length)} de media` : ''}` : 'Sin compras este mes'}${prev > 0 && tot > 0 ? ` · <span class="${tot > prev ? 'up' : 'dn'}">${tot > prev ? '▲' : '▼'} ${fmt0(Math.abs(tot - prev))} ${tot > prev ? 'más' : 'menos'} ${vs.txt}</span>` : ''}</div></section>`;
+  h += `<div class="g2">${budgetCard(m)}${T.length ? `<button class="story-btn" data-act="story" data-m="${m}"><span>✨</span><b>Su ${monthName(m)} en la cesta</b><small>El resumen del mes, en 30 segundos</small>${ic('right')}</button>` : ''}</div>`;
   if(S.people.length > 1 && withTot.length){
     const byP = S.people.map(p => ({p, v: sum(withTot.filter(x => (x.pay || x.by) === p.id), x => x.tot)}));
     const half = tot / S.people.length;
@@ -181,17 +192,17 @@ function pgGastos(){
   const lines = T.flatMap(x => x.it.filter(i => i.p > 0));
   if(lines.length >= 5){
     const bc = new Map(); for(const i of lines) bc.set(i.c || 'otr', (bc.get(i.c || 'otr') || 0) + i.p);
-    h += sec('Por pasillo', '<span class="dim">según los tickets</span>') + hbars([...bc.entries()].sort((a, b) => b[1] - a[1]).map(([c, v]) => ({l: `${catOf(c).e} ${esc(catOf(c).n)}`, v, col: catOf(c).col})));
+    h += sec('Por pasillo', '<span class="dim">según los tickets</span>') + donutCard([...bc.entries()].sort((a, b) => b[1] - a[1]).map(([c, v]) => ({n: catOf(c).n, e: catOf(c).e, v, col: catOf(c).col})));
   }
   if(aiOn() && S.trips.length) h += `<div class="ask"><input class="inp" id="ask-q" placeholder="Pregunta: ¿cuánto gastamos en carne este año?" enterkeyhint="send" data-enter="ai-ask"><button class="btn ai-b" data-act="ai-ask">${ic('spark')} Preguntar</button></div>`;
   h += sec('Compras', T.length ? '' : '');
-  if(!T.length) h += `<div class="empty">${S.trips.length ? 'Ninguna compra este mes.' : 'Cuando terminéis una compra en la lista, aparecerá aquí con lo que habéis comprado y lo que costó.'}</div>`;
+  if(!T.length) h += `<div class="empty">${S.trips.length ? 'Ninguna compra este mes.' : 'Cuando terminen una compra en la lista, aparecerá aquí con lo que han comprado y lo que costó.'}</div>`;
   h += `<div class="trips">${T.map(x => `<button class="trip" data-act="trip" data-id="${esc(x.id)}"><span class="tse">${esc(storeEmoji(x.s))}</span><span class="tsm"><b>${esc(storeName(x.s))}</b><small>${esc(dayLabel(x.d))} · ${x.it.length} ${x.it.length === 1 ? 'producto' : 'productos'}${x.tk ? ' · ticket' : ''}</small></span>${S.people.length > 1 ? avatar(x.pay || x.by) : ''}<span class="tst">${x.tot > 0 ? fmt(x.tot) : '<span class="dim">sin importe</span>'}</span></button>`).join('')}</div>`;
-  // lo que más compráis y precios
+  // lo que más compran y precios
   const H = [...hist().values()];
   if(H.length){
     const top = H.filter(x => x.dates.length >= 2).sort((a, b) => b.dates.length - a.dates.length).slice(0, 10);
-    if(top.length) h += sec('Lo que más compráis') + `<div class="list">${top.map(x => { const gaps = []; for(let i = 1; i < x.dates.length; i++) gaps.push(diffD(x.dates[i - 1], x.dates[i])); const lp = x.prices[x.prices.length - 1]; return `<div class="li"><span class="lie">${esc(x.e || catOf(x.c).e)}</span><span class="lim"><b>${esc(x.n)}</b><small>${x.dates.length} compras · cada ~${Math.round(median(gaps))} días</small></span>${lp ? `<span class="liv">${fmt(lp.p)}</span>` : ''}</div>`; }).join('')}</div>`;
+    if(top.length) h += sec('Lo que más compran') + `<div class="list">${top.map(x => { const gaps = []; for(let i = 1; i < x.dates.length; i++) gaps.push(diffD(x.dates[i - 1], x.dates[i])); const lp = x.prices[x.prices.length - 1]; return `<button class="li" data-act="prod" data-k="${esc(x.k)}"><span class="lie">${esc(x.e || catOf(x.c).e)}</span><span class="lim"><b>${esc(x.n)}</b><small>${x.dates.length} compras · cada ~${Math.round(median(gaps))} días</small></span>${lp ? `<span class="liv">${fmt(lp.p)}</span>` : ''}${ic('right', 'chev')}</button>`; }).join('')}</div>`;
     const priced = H.filter(x => x.prices.length);
     if(priced.length){
       const q = UI.price, found = q ? priced.filter(x => sing(x.n).includes(sing(q))) : priced.sort((a, b) => b.prices.length - a.prices.length).slice(0, 6);
@@ -208,7 +219,7 @@ function priceRows(list){
     const byS = new Map(); for(const p of x.prices) byS.set(p.s, p);
     const ps = [...byS.values()].sort((a, b) => a.pu - b.pu), first = x.prices[0], last = x.prices[x.prices.length - 1];
     const tr = x.prices.length > 1 && Math.abs(last.pu - first.pu) > .01 ? `<span class="${last.pu > first.pu ? 'up' : 'dn'}">${last.pu > first.pu ? '▲' : '▼'} ${Math.round(Math.abs(last.pu / first.pu - 1) * 100)} %</span>` : '';
-    return `<div class="li"><span class="lie">${esc(x.e || catOf(x.c).e)}</span><span class="lim"><b>${esc(x.n)}</b><small>${ps.map((p, i) => `${i === 0 && ps.length > 1 ? '⭐ ' : ''}${esc(storeName(p.s))} ${fmt(p.p)}${p.q && p.q !== 1 ? ' (' + numTxt(p.q) + ')' : ''}`).join(' · ')}</small></span><span class="liv">${tr}</span></div>`;
+    return `<button class="li" data-act="prod" data-k="${esc(x.k)}"><span class="lie">${esc(x.e || catOf(x.c).e)}</span><span class="lim"><b>${esc(x.n)}</b><small>${ps.map((p, i) => `${i === 0 && ps.length > 1 ? '⭐ ' : ''}${esc(storeName(p.s))} ${fmt(p.p)}${p.q && p.q !== 1 ? ' (' + numTxt(p.q) + ')' : ''}`).join(' · ')}</small></span><span class="liv">${tr}</span>${ic('right', 'chev')}</button>`;
   }).join('');
 }
 
@@ -238,7 +249,14 @@ function pgAjustes(){
 function renderWelcome(){
   $('#top').classList.add('hidden'); $('#bot').classList.add('hidden');
   const inv = UI.invite;
-  let h = `<div class="welcome"><div class="wl-logo">${ic('logo')}</div><h1>Cesta</h1><p class="lead">La compra de casa, compartida.<br>Lo que uno apunta, el otro lo ve al momento.</p>`;
+  document.body.classList.add('full');
+  const mqOf = ns => ns.map(n => { const f = findProduct(n), p = f ? f.p : {n, e: '🛒', c: 'otr'}; return `<span style="--cc:${catOf(p.c).col}"><i>${p.e}</i>${esc(p.n)}</span>`; }).join('');
+  const mq1 = mqOf(['Leche', 'Pan', 'Tomates', 'Huevos', 'Aguacates', 'Café', 'Salmón', 'Plátanos', 'Pasta', 'Yogures']), mq2 = mqOf(['Fresas', 'Pizza', 'Cerveza', 'Chocolate', 'Detergente', 'Arroz', 'Manzanas', 'Queso curado', 'Helado', 'Naranjas']);
+  const feat = (e, t, d) => `<li><span>${e}</span><div><b>${t}</b><small>${d}</small></div></li>`;
+  let h = `<div class="welcome2"><div class="w2-hero"><div class="w2-brand"><span class="wl-logo">${ic('logo')}</span><b>Cesta</b></div>
+    <h1>La compra de casa,<br><em>en pareja</em> y con cabeza.</h1><p class="lead">Lo que uno apunta, el otro lo ve al momento. La app recuerda, ordena por pasillos y hace las cuentas.</p>
+    <div class="w2-mq"><div>${mq1}${mq1}</div></div><div class="w2-mq rev"><div>${mq2}${mq2}</div></div>
+    <ul class="w2-f">${feat('⚡', 'Lista viva entre los dos', 'Avisos de lo que añade el otro y de quién está en el súper.')}${feat('🧭', 'Modo súper', 'El recorrido por pasillos de cada tienda y la lista repartida entre los dos.')}${feat('📈', 'Precios y presupuesto', 'Qué sube, dónde sale más barato y cómo va el mes.')}${feat('✨', 'Asistente con IA', 'Dicten, hagan una foto al ticket o pídanle el menú de la semana.')}</ul></div><div class="w2-form">`;
   if(inv && GH && S.people.length && !S.set.me){
     h += `<section class="card"><h3>¿Quién eres?</h3><div class="people">${S.people.map(p => `<button class="person" data-act="wl-iam" data-id="${esc(p.id)}">${avatar(p.id, 'lg')}<span class="pt"><b>${esc(p.n)}</b></span>${ic('right')}</button>`).join('')}</div>
       ${field('O si eres otra persona, escribe tu nombre', `<input class="inp" id="wl-new" placeholder="Tu nombre">`)}<button class="btn pri wide" data-act="wl-newme">Continuar</button></section>`;
@@ -248,9 +266,9 @@ function renderWelcome(){
     h += `<section class="card"><h3>Empezamos</h3>${field('¿Cómo te llamas?', `<input class="inp" id="wl-me" placeholder="Tu nombre" autocomplete="given-name">`)}
       ${field('¿Con quién compartes la compra? <small>(opcional)</small>', `<input class="inp" id="wl-two" placeholder="Su nombre">`)}
       <label class="tgl"><input type="checkbox" id="wl-basics" checked><span></span>Empezar con unos básicos en la despensa</label>
-      <button class="btn pri wide" data-act="wl-start">Empezar</button></section>
-      <section class="card"><h3>¿Ya la usáis en otro móvil?</h3><p class="dim">Pídele a la otra persona que te mande su enlace de invitación (Ajustes → Compartir) y ábrelo en este móvil, o pégalo aquí.</p>${field('Enlace de invitación', `<input class="inp" id="wl-link" placeholder="https://…#unir=…">`)}<button class="btn wide" data-act="wl-link">Unirme</button></section>`;
+      <button class="btn pri wide" data-act="wl-start">Empezar</button><button class="btn wide demo-b" data-act="demo-start">👀 Verla primero con datos de ejemplo</button></section>
+      <section class="card"><h3>¿Ya la usan en otro móvil?</h3><p class="dim">Pídele a la otra persona que te mande su enlace de invitación (Ajustes → Compartir) y ábrelo en este móvil, o pégalo aquí.</p>${field('Enlace de invitación', `<input class="inp" id="wl-link" placeholder="https://…#unir=…">`)}<button class="btn wide" data-act="wl-link">Unirme</button></section>`;
   }
-  h += `</div>`;
+  h += `</div></div>`;
   $('#page').className = 'pg-welcome'; $('#page').innerHTML = h;
 }

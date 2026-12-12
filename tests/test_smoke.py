@@ -68,7 +68,10 @@ with sync_playwright() as p:
     pg.click('[data-act="finish"]'); pg.wait_for_timeout(300)
     pg.fill('#fin-tot', '12,35')
     shot(pg, '06-terminar')
-    pg.click('[data-act="fin-save"]'); pg.wait_for_timeout(400)
+    pg.click('[data-act="fin-save"]'); pg.wait_for_timeout(500)
+    assert 'Compra hecha' in pg.inner_text('#sheet-root') and pg.locator('.confetti i').count() > 20, 'celebración'
+    shot(pg, '06b-hecha')
+    pg.click('.sh-f [data-act="sheet-close"]'); pg.wait_for_timeout(300)
     tr = pg.evaluate('S.trips')
     assert len(tr) == 1 and abs(tr[0]['tot'] - 12.35) < .001 and len(tr[0]['it']) == 3, tr
     assert pg.evaluate('S.items.length') == 3, 'quedan pendientes'
@@ -118,9 +121,64 @@ with sync_playwright() as p:
     shot(pg, '12-lista-oscuro')
     pg.click('a[href="#gastos"]'); pg.wait_for_timeout(300)
     shot(pg, '13-gastos-oscuro')
+    # inicio, presupuesto y ficha de producto
+    pg.click('.bot a[href="#inicio"]:not(.side-brand)'); pg.wait_for_timeout(300)
+    assert pg.locator('.hero2').count() == 1 and pg.locator('.tm-s').count() == 2
+    pg.click('.bud'); pg.wait_for_timeout(200); pg.fill('#bud-v', '400'); pg.click('[data-act="bud-save"]'); pg.wait_for_timeout(300)
+    assert pg.evaluate('S.set.budget') == 400 and '3' in pg.inner_text('.bud .ringl')
+    shot(pg, '14-inicio-oscuro')
     # recargar: persiste
     pg.reload(); pg.wait_for_timeout(400)
     assert pg.evaluate('S.trips.length') == 1 and pg.evaluate('document.documentElement.dataset.theme') == 'dark'
+    # datos de ejemplo: todas las pantallas vivas, resumen del mes, reparto
+    pg.evaluate('S.set.theme = "light"; applyTheme(); ACT["demo-exit"]()'); pg.wait_for_timeout(300)
+    shot(pg, '15-bienvenida')
+    pg.click('[data-act="demo-start"]'); pg.wait_for_timeout(400)
+    assert pg.evaluate('S.demo') is True and pg.evaluate('S.trips.length') >= 14, pg.evaluate('S.trips.length')
+    assert pg.locator('.in-c').count() >= 3, 'análisis'
+    assert pg.locator('.act').count() >= 3 and pg.locator('.story-btn').count() == 1
+    print('análisis:', pg.evaluate('insights().map(x => x.t)'))
+    shot(pg, '16-demo-inicio')
+    pg.evaluate('window.scrollTo(0, 700)'); pg.wait_for_timeout(150); shot(pg, '17-demo-inicio2'); pg.evaluate('window.scrollTo(0, 0)')
+    pg.click('.story-btn'); pg.wait_for_timeout(700)
+    n = pg.evaluate('UI.story.sl.length'); assert n >= 6, n
+    shot(pg, '18-resumen-1')
+    for k in range(n - 1):
+        pg.click('.st-nav.r'); pg.wait_for_timeout(650)
+        if k in (0, 1, 3): shot(pg, f'18-resumen-{k + 2}')
+    pg.click('[data-act="story-close"].btn'); pg.wait_for_timeout(200)
+    assert pg.evaluate('UI.story') is None
+    pg.click('a[href="#lista"]'); pg.wait_for_timeout(300)
+    assert pg.locator('.lstrip').count() == 1
+    shot(pg, '19-demo-lista')
+    pg.click('a[href="#super"]'); pg.wait_for_timeout(300)
+    pg.click('[data-act="split"]'); pg.wait_for_timeout(300)
+    a_, o_ = pg.evaluate('[pending().filter(i => i.as === "p1").length, pending().filter(i => i.as === "p2").length]')
+    assert a_ + o_ == 12 and abs(a_ - o_) <= 4, (a_, o_)
+    assert pg.locator('.srows .srow').count() == a_
+    shot(pg, '20b-reparto')
+    pg.click('[data-act="split-view"][data-v="all"]'); pg.wait_for_timeout(200)
+    assert pg.locator('.srows .srow').count() == 12
+    pg.click('[data-act="super-exit"]'); pg.wait_for_timeout(300)
+    pg.click('a[href="#gastos"]'); pg.wait_for_timeout(300)
+    assert pg.locator('.donut circle').count() >= 4
+    shot(pg, '21b-demo-gastos')
+    pg.evaluate('window.scrollTo(0, 900)'); pg.wait_for_timeout(150); shot(pg, '21c-demo-gastos2')
+    pg.click('button.li[data-act="prod"] >> nth=0'); pg.wait_for_timeout(300)
+    assert pg.locator('.spark').count() == 1
+    shot(pg, '22b-producto')
+    pg.click('.sh-h [data-act="sheet-close"]'); pg.wait_for_timeout(300)
+    pg.click('a[href="#menu"]'); pg.wait_for_timeout(300); shot(pg, '23b-demo-menu')
+    pg.click('a[href="#casa"]'); pg.wait_for_timeout(300); shot(pg, '24b-demo-despensa')
+    # escritorio
+    pg.set_viewport_size({'width': 1366, 'height': 800}); pg.click('.bot a[href="#inicio"]:not(.side-brand)'); pg.wait_for_timeout(400)
+    assert pg.evaluate('getComputedStyle(document.querySelector(".side-brand")).display') == 'flex'
+    shot(pg, '30-escritorio-inicio')
+    pg.goto(URL + '#lista'); pg.wait_for_timeout(300); shot(pg, '31-escritorio-lista')
+    pg.goto(URL + '#gastos'); pg.wait_for_timeout(300); shot(pg, '32-escritorio-gastos')
+    pg.click('[data-act="demo-exit"]'); pg.wait_for_timeout(300)
+    assert pg.evaluate('S.demo') is False and pg.locator('.welcome2').count() == 1
+    shot(pg, '33-escritorio-bienvenida')
     b.close()
 srv.shutdown()
 if errs:

@@ -46,7 +46,7 @@ const CAT_TXT = CATS.map(c => c.id + '=' + c.n).join(', ');
 const UNIT_TXT = UNITS.map(u => u[0]).filter(Boolean).join(', ');
 const SK = {
   base: `Eres el asistente de la compra de una casa en España. Ayudas a una pareja a llevar su lista de la compra, la despensa, el menú semanal y los gastos.
-Escribe en español de España, claro y breve, sin tecnicismos. Supermercados y productos habituales en España; unidades métricas; euros.
+Escribe en español neutro, tratando a la casa de «ustedes» (nunca «vosotros»), claro y breve, sin tecnicismos. Supermercados y productos habituales en España; unidades métricas; euros.
 NORMAS PARA PRODUCTOS:
 - Nombre (n) corto y natural, como en una lista de la compra: «Leche», «Pechuga de pollo», «Tomates». Mayúscula inicial. Los detalles (marca, tamaño, variedad, «sin lactosa») van en la nota (nt), no en el nombre.
 - Si el producto coincide con uno del CATÁLOGO, usa exactamente ese nombre.
@@ -66,6 +66,13 @@ NORMAS PARA PRODUCTOS:
   dish: `TAREA: da los ingredientes (con cantidad y unidad) de cada plato para las raciones indicadas, como se cocina en una casa española. Sin agua ni sal. Incluye aceite o especias solo si son imprescindibles.`,
   cook: `TAREA: propón 3 o 4 platos que se puedan cocinar HOY con lo que hay en casa (DESPENSA con «hay» o «queda poco», y lo comprado en los últimos días), que gusten a los dos. Para cada uno, di en una frase por qué encaja, el tiempo aproximado y lo que falta comprar (lista corta; vacía si no falta nada).`,
   ask: `TAREA: responde a la pregunta usando solo los DATOS de la casa (historial de compras con fechas, tiendas, importes y precios de los tickets). Haz las cuentas con cuidado. Responde en 2-6 frases, con las cifras clave en negrita (**así**). Si los datos no alcanzan para responder, dilo y explica qué faltaría (por ejemplo, guardar los tickets).`,
+  chat: `Eres también un asistente conversacional con manos: puedes actuar sobre la app con las herramientas. Reglas:
+- Si te piden algo que se resuelve actuando (añadir o quitar de la lista, poner platos en el menú, marcar la despensa), HAZLO con las herramientas y luego cuéntalo en una o dos frases. No pidas permiso para lo que te acaban de pedir.
+- Para preguntas (gastos, precios, ideas, qué cocinar), responde con los DATOS de la casa, breve y con las cifras clave en negrita (**así**).
+- Si pones un plato en el menú y le faltan ingredientes en casa, ofrécete a añadirlos (o añádelos si te lo pidieron).
+- «dia» en poner_menu es de ESTA semana: 0=lunes … 6=domingo. No pongas platos en días ya pasados salvo que te lo pidan.
+- No inventes datos que no estén en el contexto. Si falta información, dilo en una frase.`,
+  steps: `TAREA: escribe la receta paso a paso de este plato para cocinarlo en casa, con los ingredientes indicados. Entre 4 y 8 pasos cortos y claros, cada uno una acción (con tiempos y fuego cuando importen). Da también el tiempo total aproximado.`,
   classify: `TAREA: para cada producto de la lista, da el pasillo (c) y un emoji (e). Si el nombre tiene una errata evidente, corrígela en n; si no, deja n igual.`,
 };
 const itemSchema = {type: 'object', properties: {n: {type: 'string'}, q: {type: 'number'}, u: {type: 'string'}, c: {type: 'string', enum: CAT_IDS}, e: {type: 'string'}, nt: {type: 'string'}, urg: {type: 'boolean'}}, required: ['n', 'c', 'e']};
@@ -75,6 +82,7 @@ const TOOLS = {
   menu: {name: 'menu', description: 'Menú de la semana.', input_schema: {type: 'object', properties: {platos: {type: 'array', items: {type: 'object', properties: {dia: {type: 'integer', description: '0=lunes … 6=domingo'}, comida: {type: 'string', enum: ['co', 'ce'], description: 'co=comida, ce=cena'}, n: {type: 'string'}, e: {type: 'string'}, sv: {type: 'integer'}, ing: {type: 'array', items: itemSchema}}, required: ['dia', 'comida', 'n', 'e']}}, nota: {type: 'string'}}, required: ['platos']}},
   platos: {name: 'platos', description: 'Ingredientes de cada plato.', input_schema: {type: 'object', properties: {platos: {type: 'array', items: {type: 'object', properties: {n: {type: 'string'}, e: {type: 'string'}, sv: {type: 'integer'}, ing: {type: 'array', items: itemSchema}}, required: ['n', 'ing']}}}, required: ['platos']}},
   ideas: {name: 'ideas', description: 'Platos para cocinar hoy.', input_schema: {type: 'object', properties: {ideas: {type: 'array', items: {type: 'object', properties: {n: {type: 'string'}, e: {type: 'string'}, por_que: {type: 'string'}, tiempo: {type: 'string'}, falta: {type: 'array', items: itemSchema}}, required: ['n', 'e', 'por_que']}}}, required: ['ideas']}},
+  receta: {name: 'receta', description: 'Receta paso a paso.', input_schema: {type: 'object', properties: {tiempo: {type: 'string'}, pasos: {type: 'array', items: {type: 'string'}}}, required: ['pasos']}},
   clasificar: {name: 'clasificar', description: 'Pasillo y emoji de cada producto.', input_schema: {type: 'object', properties: {items: {type: 'array', items: {type: 'object', properties: {i: {type: 'integer'}, n: {type: 'string'}, c: {type: 'string', enum: CAT_IDS}, e: {type: 'string'}}, required: ['i', 'c', 'e']}}}, required: ['items']}},
 };
 
@@ -133,13 +141,75 @@ function readImage(file, max = 1600){
 }
 
 /* ---------- asistente ---------- */
+const CHAT_TOOLS = [
+  {name: 'anadir_lista', description: 'Añade productos a la lista de la compra.', input_schema: {type: 'object', properties: {items: {type: 'array', items: itemSchema}}, required: ['items']}},
+  {name: 'quitar_lista', description: 'Quita productos de la lista. Usa los nombres tal como aparecen en YA EN LA LISTA.', input_schema: {type: 'object', properties: {nombres: {type: 'array', items: {type: 'string'}}}, required: ['nombres']}},
+  {name: 'poner_menu', description: 'Pone platos en el menú de esta semana (sustituye lo que hubiera en ese hueco). Incluye los ingredientes de los platos nuevos.', input_schema: TOOLS.menu.input_schema},
+  {name: 'despensa', description: 'Marca cómo va un básico de la despensa (lo añade si no estaba).', input_schema: {type: 'object', properties: {cambios: {type: 'array', items: {type: 'object', properties: {n: {type: 'string'}, estado: {type: 'string', enum: ['hay', 'poco', 'acabado']}}, required: ['n', 'estado']}}}, required: ['cambios']}},
+];
+let AIC = [], AIC_BUSY = false;
+function chatExec(name, inp){
+  if(name === 'anadir_lista'){
+    const its = (aiFix(inp, CHAT_TOOLS[0].input_schema).items || []).map(cleanItem).filter(Boolean), r = addParsed(its, 'ai');
+    return {chip: `🛒 ${addMsg(r)}`, txt: `Hecho: ${r.added} añadidos${r.dup ? ', ' + r.dup + ' ya estaban' : ''}.`};
+  }
+  if(name === 'quitar_lista'){
+    const ns = aiFix(inp, CHAT_TOOLS[1].input_schema).nombres || [], gone = [];
+    for(const n of ns){ const i = S.items.find(x => !x.cart && sameName(x.n, n)); if(i){ S.items = S.items.filter(x => x !== i); gone.push(i.n); } }
+    return {chip: gone.length ? `🗑️ Quitado: ${esc(gone.join(', '))}` : '', txt: gone.length ? 'Quitado: ' + gone.join(', ') + '.' : 'No encontré esos productos en la lista.'};
+  }
+  if(name === 'poner_menu'){
+    const ps = (aiFix(inp, TOOLS.menu.input_schema).platos || []).filter(p => p && p.n && p.dia >= 0 && p.dia <= 6 && (p.comida === 'co' || p.comida === 'ce')), w = monday(today());
+    applyDishes(ps, Math.max(2, S.people.length));
+    S.menu[w] = Object.assign({}, S.menu[w] || {});
+    for(const p of ps) S.menu[w][p.dia + p.comida] = {n: p._r.n, e: p._r.e, r: p._r.id, sv: p.sv || Math.max(2, S.people.length)};
+    const miss = menuMissing(w);
+    return {chip: ps.length ? `🍽️ ${ps.length} ${ps.length === 1 ? 'plato' : 'platos'} en el menú` : '', txt: `Puesto en el menú: ${ps.map(p => DOWL[p.dia] + ' ' + (p.comida === 'co' ? 'comida' : 'cena') + ' ' + p._r.n).join('; ')}. Ingredientes de la semana que faltan en casa y no están en la lista: ${miss.map(g => g.n).join(', ') || 'ninguno'}.`};
+  }
+  if(name === 'despensa'){
+    const cs = aiFix(inp, CHAT_TOOLS[3].input_schema).cambios || [], map = {hay: 'ok', poco: 'low', acabado: 'out'}; let n = 0;
+    for(const c of cs){ const st = map[c.estado]; if(!st || !c.n) continue; let p = S.pantry.find(x => sameName(x.n, c.n)); if(!p){ panNew({n: c.n}); p = S.pantry[S.pantry.length - 1]; } panSet(p, st); n++; }
+    return {chip: n ? `🏠 Despensa: ${n} ${n === 1 ? 'cambio' : 'cambios'}` : '', txt: `Despensa actualizada (${n}).`};
+  }
+  return {chip: '', txt: 'Herramienta desconocida.'};
+}
+const chatAdd = html => { const l = $('#chat-log'); if(!l) return; l.insertAdjacentHTML('beforeend', html); const b = $('#sheet-root .sh-b'); if(b) b.scrollTop = b.scrollHeight; };
+async function aiChatSend(text){
+  text = (text || '').trim(); if(!text || AIC_BUSY) return;
+  const inp = $('#chat-in'); if(inp) inp.value = '';
+  const opts = $('#ai-opts'); if(opts) opts.classList.add('hidden');
+  chatAdd(`<div class="msg me">${esc(text)}</div><div class="msg ai wait" id="chat-wait"><span></span><span></span><span></span></div>`);
+  AIC.push({role: 'user', content: text}); AIC_BUSY = true;
+  let changed = false;
+  try{
+    for(let k = 0; k < 6; k++){
+      const system = [SK.base, SK.chat, ctxCatalog(), 'DATOS DE LA CASA:\n' + ctxHome({recent: true, recipes: true, menu: true, top: true}) + '\n\n' + ctxTrips()].join('\n\n');
+      const j = await aiCall({system, messages: AIC, tools: CHAT_TOOLS, max: 8000, effort: 'medium'});
+      AIC.push({role: 'assistant', content: j.content});
+      const w = $('#chat-wait'), out = [];
+      for(const b of j.content || []) if(b.type === 'text' && b.text.trim()) out.push(`<div class="msg ai">${mdLite(b.text.trim())}</div>`);
+      const uses = (j.content || []).filter(b => b.type === 'tool_use');
+      const res = uses.map(u => { let r; try{ r = chatExec(u.name, u.input); changed = true; }catch(e){ console.warn(e); r = {chip: '', txt: 'Error: ' + e.message}; } if(r.chip) out.push(`<div class="msg chip">${r.chip}</div>`); return {type: 'tool_result', tool_use_id: u.id, content: r.txt}; });
+      if(w) w.insertAdjacentHTML('beforebegin', out.join(''));
+      if(!uses.length || j.stop_reason !== 'tool_use') break;
+      AIC.push({role: 'user', content: res});
+    }
+  }catch(e){ console.warn(e); chatAdd(aiErrBox(e)); AIC = AIC.filter((m, i) => !(i === AIC.length - 1 && m.role === 'user')); }
+  finally{
+    AIC_BUSY = false; const w = $('#chat-wait'); if(w) w.remove();
+    if(changed){ save({fast: true}); renderTop(); renderNav(); UI.chatDirty = true; }
+    const b = $('#sheet-root .sh-b'); if(b) b.scrollTop = b.scrollHeight;
+  }
+}
 function aiOpen(){
   const q = $('#add-q'); if(q && q.value.trim() && aiOn()){ const t = q.value; q.value = ''; addSuggest(''); return aiParse(t); }
-  if(!aiOn()){ openSheet({title: ic('spark') + ' Asistente con IA', body: `<div class="ai-intro"><p>Con la IA puedes <b>dictar la compra</b> como hablas, hacer una <b>foto a una lista, a la nevera, a una receta o al ticket</b>, que os <b>proponga el menú</b> de la semana y preguntarle por vuestros gastos.</p><p class="dim">Usa tu clave de la API de Anthropic (la misma cuenta que para Pulso o Caudal sirve). Cada uso cuesta céntimos.</p></div>`, foot: `<a class="btn pri wide" href="#ajustes" data-act="sheet-close">Configurar en Ajustes</a>`}); return; }
+  if(!aiOn()){ openSheet({title: ic('spark') + ' Asistente con IA', body: `<div class="ai-intro"><p>Con la IA pueden <b>pedirle las cosas hablando</b> («pon lasaña el sábado y añade lo que falte»), hacer una <b>foto a una lista, a la nevera, a una receta o al ticket</b>, que les <b>proponga el menú</b> de la semana y preguntarle por sus gastos.</p><p class="dim">Usa una clave de la API de Anthropic. Cada uso cuesta céntimos.</p></div>`, foot: `<a class="btn pri wide" href="#ajustes" data-act="sheet-close">Configurar en Ajustes</a>`}); return; }
   const opt = (act, e, t, d, file) => file ? `<label class="ai-opt"><input type="file" accept="image/*" hidden data-ch="ai-photo" data-mode="${act}"><span class="aoe">${e}</span><b>${t}</b><small>${d}</small></label>` : `<button class="ai-opt" data-act="${act}"><span class="aoe">${e}</span><b>${t}</b><small>${d}</small></button>`;
-  openSheet({title: ic('spark') + ' Asistente', cls: 'ai-sh', body: `<div class="ai-w">
-    <div class="ai-say"><textarea class="inp" id="ai-txt" rows="2" placeholder="Dime qué hace falta, como lo dirías: «leche, algo para desayunar y lo de las lentejas del jueves»"></textarea><div class="ai-say-b"><button class="btn" data-act="voice-ai">${ic('mic')} Dictar</button><button class="btn pri" data-act="ai-say">${ic('spark')} Añadir</button></div></div>
-    <div class="ai-opts">${opt('list', '📝', 'Foto de una lista', 'Escrita a mano, una nota o una captura', 1)}${opt('fridge', '🧊', 'Foto de la nevera', 'Te digo qué falta', 1)}${opt('recipe', '📖', 'Foto de una receta', 'Sus ingredientes a la lista', 1)}${opt('product', '📦', 'Foto de un producto', 'Para no equivocarse de marca', 1)}${opt('ai-menu', '🍽️', 'Menú de la semana', 'Comidas y cenas para los dos')}${opt('ai-cook', '👩‍🍳', '¿Qué cocinamos hoy?', 'Con lo que hay en casa')}${S.trips.length ? opt('ai-ask-open', '💬', 'Preguntar', 'Sobre vuestros gastos y compras') : ''}</div></div>`});
+  AIC = []; UI.chatDirty = false;
+  openSheet({title: ic('spark') + ' Asistente', cls: 'ai-sh chat-sh', onClose: () => { if(UI.chatDirty){ UI.chatDirty = false; render(); } }, body: `<div class="ai-w"><div id="chat-log" class="chat"></div><div id="ai-opts">
+    <div class="chips wrap sugg">${['¿Qué cenamos hoy con lo que hay?', 'Planifica 3 cenas rápidas y añade lo que falte', '¿Dónde nos sale más barata la compra?', 'Se acabó el café y queda poco aceite'].map(t => `<button class="chip" data-act="chat-chip">${t}</button>`).join('')}</div>
+    <div class="ai-opts">${opt('list', '📝', 'Foto de una lista', 'A mano, una nota o una captura', 1)}${opt('fridge', '🧊', 'Foto de la nevera', 'Te digo qué falta', 1)}${opt('recipe', '📖', 'Foto de una receta', 'Sus ingredientes a la lista', 1)}${opt('product', '📦', 'Foto de un producto', 'Para no equivocarse de marca', 1)}${opt('ai-menu', '🍽️', 'Menú de la semana', 'Comidas y cenas para los dos')}${opt('ai-cook', '👩‍🍳', '¿Qué cocinamos hoy?', 'Con lo que hay en casa')}</div></div></div>`,
+    foot: `<div class="chat-bar"><button class="icon-btn" data-act="voice-ai" aria-label="Dictar">${ic('mic')}</button><input class="inp" id="chat-in" placeholder="Pídeme lo que sea…" enterkeyhint="send" data-enter="chat-send" autocomplete="off"><button class="btn pri" data-act="chat-send" aria-label="Enviar">${ic('send')}</button></div>`});
 }
 function aiItemsPreview(items, nota, set, src){
   UI.aiItems = items.map(x => Object.assign(cleanItem(x) || {}, {on: true})).filter(x => x.n);
@@ -165,13 +235,14 @@ async function aiPhoto(el){
 Object.assign(ACT, {
   'ai-open': () => aiOpen(),
   'ai-text': () => { const q = $('#add-q'); const t = q ? q.value.trim() : ''; if(!t) return aiOpen(); q.value = ''; addSuggest(''); aiParse(t); },
-  'ai-say': () => { const t = ($('#ai-txt') || {}).value || ''; if(!t.trim()) return toast('Escribe o dicta lo que hace falta.'); aiParse(t.trim()); },
+  'chat-send': () => aiChatSend(($('#chat-in') || {}).value),
+  'chat-chip': el => aiChatSend(el.textContent),
   'voice-ai': () => {
-    const SR = window.SpeechRecognition || window.webkitSpeechRecognition, ta = $('#ai-txt');
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition, ta = $('#chat-in');
     if(!SR){ if(ta) ta.focus(); toast('Pulsa el 🎙️ del teclado para dictar.'); return; }
     const r = new SR(); r.lang = 'es-ES'; r.interimResults = true; let txt = '';
     r.onresult = e => { txt = Array.from(e.results).map(x => x[0].transcript).join(' '); if(ta) ta.value = txt; };
-    r.onend = () => { document.body.classList.remove('listening'); if(txt.trim()) aiParse(txt.trim()); };
+    r.onend = () => { document.body.classList.remove('listening'); if(txt.trim()) aiChatSend(txt.trim()); };
     document.body.classList.add('listening'); try{ r.start(); toast('🎙️ Te escucho…', null, 6000); }catch(e){ document.body.classList.remove('listening'); }
   },
   'ai-pick': el => { const x = UI.aiItems[+el.dataset.k]; if(!x) return; x.on = !x.on; el.classList.toggle('on', x.on); aiItemsFoot(); },
@@ -201,7 +272,7 @@ async function aiTicket(el){
 /* ---------- menú ---------- */
 function aiMenuOpen(){
   const w = weekOf(), filled = menuDishes(w).length;
-  openSheet({title: ic('spark') + ' Menú de la semana', cls: 'ai-sh', body: `<div class="ai-w"><p class="dim">Semana del ${shortDate(w)} al ${shortDate(addD(w, 6))}. Tendré en cuenta los gustos de cada uno (Ajustes → Casa), lo que hay en la despensa y vuestros platos.</p>
+  openSheet({title: ic('spark') + ' Menú de la semana', cls: 'ai-sh', body: `<div class="ai-w"><p class="dim">Semana del ${shortDate(w)} al ${shortDate(addD(w, 6))}. Tendré en cuenta los gustos de cada uno (Ajustes → Casa), lo que hay en la despensa y sus platos.</p>
     ${field('¿Qué rellenamos?', chips('mw', [['all', 'Comidas y cenas'], ['ce', 'Solo cenas'], ['co', 'Solo comidas']], 'all'))}
     ${filled ? field('Lo que ya está puesto', chips('mk', [['keep', 'Respetarlo'], ['over', 'Cambiarlo todo']], 'keep')) : ''}
     ${field('Raciones por comida', `<input class="inp" id="mn-sv" inputmode="numeric" value="${Math.max(2, S.people.length)}" style="max-width:110px">`)}
@@ -239,7 +310,7 @@ Object.assign(ACT, {
     S.menu[M.w] = Object.assign({}, S.menu[M.w] || {});
     for(const p of M.ps) S.menu[M.w][p.dia + p.comida] = {n: p._r.n, e: p._r.e, r: p._r.id, sv: p.sv || M.sv};
     UI.week = M.w; closeSheet(); location.hash = '#menu'; commit();
-    toast(`🍽️ Menú puesto. Pulsa «Ingredientes a la lista» cuando queráis.`);
+    toast(`🍽️ Menú puesto. Pulsa «Ingredientes a la lista» cuando quieran.`);
   },
 });
 /* calcula los ingredientes de los platos que no los tienen; devuelve true si se puede seguir */
@@ -266,11 +337,21 @@ Object.assign(ACT, {
   },
 });
 
+Object.assign(ACT, {
+  'ai-steps': () => {
+    recRead(); const R = UI.rec; if(!R || !R.n) return toast('Pon primero el nombre del plato.');
+    const btn = $('[data-act="ai-steps"]'); if(btn){ btn.disabled = true; btn.innerHTML = ic('spark') + ' Escribiendo la receta…'; }
+    aiRun(SK.steps, ctxHome({list: false, pantry: false}), `Plato: ${R.n} (${R.sv || 2} raciones). Ingredientes: ${R.ing.map(g => g.n + (g.q ? ' ' + qtyTxt(g.q, g.u) : '')).join(', ') || 'los habituales'}.`, 'receta', {max: 3000}).then(r => {
+      if(!UI.rec) return; UI.rec.st = (r.pasos || []).filter(Boolean).map(String); UI.rec.tm = r.tiempo || ''; sheetBody(recBody());
+    }).catch(e => { toast(esc(e.message)); if(btn){ btn.disabled = false; btn.innerHTML = ic('spark') + ' Receta paso a paso'; } });
+  },
+});
+
 /* ---------- ¿qué cocinamos? ---------- */
 Object.assign(ACT, {
   'ai-cook': () => aiGo('¿Qué cocinamos hoy?', 'Mirando lo que hay en casa…', () => aiRun(SK.cook, ctxHome({recent: true, recipes: true}), '¿Qué podemos cocinar hoy?', 'ideas', {effort: 'medium'}), (r, set) => {
     UI.aiIdeas = (r.ideas || []).filter(x => x && x.n);
-    set(`<div class="ideas">${UI.aiIdeas.map((x, k) => `<div class="idea"><div class="ih"><span class="ie">${esc(x.e || '🍳')}</span><b>${esc(x.n)}</b>${x.tiempo ? `<small>${ic('clock')} ${esc(x.tiempo)}</small>` : ''}</div><p>${esc(x.por_que || '')}</p>${(x.falta || []).length ? `<div class="if">Falta: ${x.falta.map(f => esc(f.n)).join(', ')}</div><button class="btn sm" data-act="idea-add" data-k="${k}">${ic('cart')} Añadir lo que falta</button>` : '<div class="if ok">Tenéis todo 👌</div>'}<button class="btn sm ghost" data-act="idea-menu" data-k="${k}">Ponerlo hoy en el menú</button></div>`).join('')}</div>`);
+    set(`<div class="ideas">${UI.aiIdeas.map((x, k) => `<div class="idea"><div class="ih"><span class="ie">${esc(x.e || '🍳')}</span><b>${esc(x.n)}</b>${x.tiempo ? `<small>${ic('clock')} ${esc(x.tiempo)}</small>` : ''}</div><p>${esc(x.por_que || '')}</p>${(x.falta || []).length ? `<div class="if">Falta: ${x.falta.map(f => esc(f.n)).join(', ')}</div><button class="btn sm" data-act="idea-add" data-k="${k}">${ic('cart')} Añadir lo que falta</button>` : '<div class="if ok">Tienen todo 👌</div>'}<button class="btn sm ghost" data-act="idea-menu" data-k="${k}">Ponerlo hoy en el menú</button></div>`).join('')}</div>`);
     sheetFoot('<button class="btn wide" data-act="sheet-close">Cerrar</button>');
   }),
   'idea-add': el => { const x = UI.aiIdeas[+el.dataset.k]; if(!x) return; const r = addParsed((x.falta || []).map(cleanItem).filter(Boolean), 'ai'); commit({fast: true}); toast(addMsg(r)); el.disabled = true; el.textContent = 'Añadido'; },
@@ -286,7 +367,7 @@ Object.assign(ACT, {
 function mdLite(s){ return esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>'); }
 async function aiAsk(q){
   q = (q || '').trim(); if(!q) return toast('Escribe tu pregunta.');
-  aiGo('Pregunta', 'Mirando vuestras compras…', async () => {
+  aiGo('Pregunta', 'Mirando sus compras…', async () => {
     const sys = [SK.base, SK.ask, 'DATOS DE LA CASA:\n' + ctxHome({pantry: false, list: false}) + '\n\n' + ctxTrips()].join('\n\n');
     const j = await aiCall({system: sys, messages: [{role: 'user', content: q}], max: 6000, effort: 'medium'});
     return (j.content || []).filter(b => b.type === 'text').map(b => b.text).join('\n').trim();
@@ -323,8 +404,8 @@ function aiClassifyLater(){
 function aiSection(){
   const c = aiCfg(), U = (c.usage || {})[today().slice(0, 7)] || {in: 0, out: 0, n: 0};
   return `<section class="card"><h3>${ic('spark')} Asistente con IA ${c.key ? '<span class="ok-t">· activado</span>' : ''}</h3>
-    <p class="dim">Dictar la compra, leer fotos de listas, neveras, recetas y tickets, proponer el menú y responder preguntas sobre vuestros gastos. Usa la API de Claude con tu clave; la clave se queda solo en este móvil.</p>
-    ${field('Clave de la API de Anthropic', `<input class="inp" id="ai-key" type="password" autocomplete="off" spellcheck="false" placeholder="${c.key ? 'Guardada · ' + esc(c.key.slice(0, 7)) + '…' + esc(c.key.slice(-4)) : 'sk-ant-…'}">`)}
+    <p class="dim">Dictar la compra, leer fotos de listas, neveras, recetas y tickets, proponer el menú y responder preguntas sobre sus gastos. Usa la API de Claude con tu clave; la clave se queda solo en este móvil.</p>
+    ${field('Clave de la API de Anthropic', `<input class="inp" id="ai-key" type="password" autocomplete="off" spellcheck="false" placeholder="${c.key ? 'Guardena · ' + esc(c.key.slice(0, 7)) + '…' + esc(c.key.slice(-4)) : 'sk-ant-…'}">`)}
     ${field('Modelo', `<select class="inp" id="ai-model" data-ch="ai-model">${AI_MODELS.map(([v, n]) => `<option value="${v}" ${(c.model || AI_MODELS[0][0]) === v ? 'selected' : ''}>${n}</option>`).join('')}</select>`)}
     <div class="row-btns"><button class="btn sm pri" data-act="ai-key-save">Guardar clave</button>${c.key ? `<button class="btn sm" data-act="ai-key-test">Probar</button><button class="btn sm ghost" data-act="ai-key-del">Quitar</button>` : `<a class="btn sm ghost" href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">Conseguir una clave</a>`}</div>
     <div class="note">Se paga aparte, por uso (céntimos por consulta). Para apuntar rápido usa el modelo Haiku, que es el más barato. Este mes: <b>${U.n}</b> consultas.</div></section>`;

@@ -7,6 +7,9 @@ const ICONS = {
   menu:'<path d="M7 3v8a2 2 0 0 0 2 2h0a2 2 0 0 0 2-2V3M9 13v8"/><path d="M17 21V3c-2 1.2-3 3.6-3 7s1 4 3 4"/>',
   bars:'<path d="M4 20V11M10 20V5M16 20v-6M22 20H2"/>',
   set:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+  box:'<path d="M3.5 8 12 3.5 20.5 8v8L12 20.5 3.5 16z"/><path d="M3.5 8 12 12.5 20.5 8M12 12.5v8"/>',
+  people:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.6 3.5-5.5 6.5-5.5s5.5 1.9 6.5 5.5"/><circle cx="17.5" cy="9" r="2.6"/><path d="M17.5 14.2c2 .2 3.4 1.6 4 4"/>',
+  send:'<path d="M4 12 20 4l-6 16-3-7z"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',
   minus:'<path d="M5 12h14"/>',
   x:'<path d="M18 6 6 18M6 6l12 12"/>',
@@ -41,14 +44,15 @@ const ICONS = {
 const ic = (n, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n] || ''}</svg>`;
 
 const PAGES = {
+  inicio: {t:'Inicio', ic:'home'},
   lista:  {t:'Lista', ic:'cart'},
-  casa:   {t:'Despensa', ic:'home'},
+  casa:   {t:'Despensa', ic:'box'},
   menu:   {t:'Menú', ic:'menu'},
   gastos: {t:'Gastos', ic:'bars'},
   ajustes:{t:'Ajustes', ic:'set', hide:true},
   super:  {t:'En el súper', ic:'cart', hide:true, full:true},
 };
-const UI = {page: 'lista', q: '', month: null, week: null, panF: '', open: {}, flash: null, sheet: null, superStore: '', price: ''};
+const UI = {page: 'inicio', q: '', month: null, week: null, panF: '', open: {}, flash: null, sheet: null, superStore: '', price: ''};
 
 function shell(){
   document.body.innerHTML = `
@@ -63,14 +67,15 @@ function shell(){
 function renderNav(){
   const pend = pending().length, low = S.pantry.filter(p => p.st !== 'ok').length;
   const b = k => `<a href="#${k}" class="${UI.page === k ? 'on' : ''}">${ic(PAGES[k].ic)}<span>${PAGES[k].t}</span>${k === 'lista' && pend ? `<i class="cnt">${pend}</i>` : ''}${k === 'casa' && low ? `<i class="cnt warn">${low}</i>` : ''}</a>`;
-  $('#bot').innerHTML = ['lista', 'casa', 'menu', 'gastos'].map(b).join('');
+  $('#bot').innerHTML = `<a class="side-brand" href="#inicio">${ic('logo')}<span>Cesta</span></a>` + ['inicio', 'lista', 'casa', 'menu', 'gastos'].map(b).join('') + `<span class="side-sp"></span><button class="side-ai" data-act="ai-open">${ic('spark')}<span>Asistente</span></button><a href="#ajustes" class="side-only ${UI.page === 'ajustes' ? 'on' : ''}">${ic('set')}<span>Ajustes</span></a>`;
   $('#bot').classList.toggle('hidden', !!PAGES[UI.page].full);
+  document.body.classList.toggle('full', !!PAGES[UI.page].full);
 }
 function renderTop(){
   if(PAGES[UI.page].full){ $('#top').innerHTML = ''; $('#top').classList.add('hidden'); return; }
   $('#top').classList.remove('hidden');
   const ppl = S.people.map(p => { const pr = S.pres[p.id]; const shop = pr && pr.on && Date.now() - pr.at < 3 * 3600e3; return `<span class="av-w ${shop ? 'shop' : ''}">${avatar(p.id)}${shop ? '<i title="En el súper">🛒</i>' : ''}</span>`; }).join('');
-  $('#top').innerHTML = `<a class="brand" href="#lista">${ic('logo')}<span>Cesta</span></a>
+  $('#top').innerHTML = `<a class="brand" href="#inicio">${ic('logo')}<span>Cesta</span></a>
     <div class="top-r"><span class="ppl">${ppl}</span>${syncDot()}<a class="icon-btn ${UI.page === 'ajustes' ? 'on' : ''}" href="#ajustes" aria-label="Ajustes">${ic('set')}</a></div>`;
 }
 let LAST_PAGE = null, RENDERING = false, INSTALL_EVT = null;
@@ -78,9 +83,9 @@ addEventListener('beforeinstallprompt', e => { e.preventDefault(); INSTALL_EVT =
 function render(){
   if(!S || RENDERING) return;
   if(!S.set.guide || !S.people.length){ renderWelcome(); return; }
-  const h = (location.hash || '#lista').slice(1).split('?')[0];
-  UI.page = PAGES[h] ? h : 'lista';
-  const fn = {lista: pgLista, casa: pgCasa, menu: pgMenu, gastos: pgGastos, ajustes: pgAjustes, super: pgSuper}[UI.page];
+  const h = (location.hash || '#inicio').slice(1).split('?')[0];
+  UI.page = PAGES[h] ? h : 'inicio';
+  const fn = {inicio: pgInicio, lista: pgLista, casa: pgCasa, menu: pgMenu, gastos: pgGastos, ajustes: pgAjustes, super: pgSuper}[UI.page];
   const y = window.scrollY, same = LAST_PAGE === UI.page;
   RENDERING = true;
   try{
@@ -91,7 +96,7 @@ function render(){
     pg.className = 'pg-' + UI.page;
     // conservar lo que se está escribiendo en el buscador
     const q = $('#add-q'), hadFocus = q && document.activeElement === q, qv = q ? q.value : '', sel = q ? q.selectionStart : 0;
-    pg.innerHTML = html;
+    pg.innerHTML = (S.demo && !PAGES[UI.page].full ? demoBar() : '') + html;
     if(hadFocus){ const n = $('#add-q'); if(n){ n.value = qv; n.focus(); try{ n.setSelectionRange(sel, sel); }catch(e){} } }
     if(same) window.scrollTo(0, y); else window.scrollTo(0, 0);
     LAST_PAGE = UI.page;
