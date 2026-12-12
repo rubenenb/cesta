@@ -38,24 +38,22 @@ function pgLista(){
   if(mi.length) h += `<button class="banner-btn" data-act="menu-to-list" data-w="${monday(today())}">🍽️ <span><b>${mi.length} ingredientes del menú</b> de esta semana no están en la lista</span><span class="go">Añadir ${ic('right')}</span></button>`;
   const rec = recentProducts(16).filter(r => !due.some(d => d.h.k === r.k));
   if(rec.length) h += sec('Comprado hace poco') + `<div class="tiles sug">${rec.map(r => ptile(r, {sub: daysAgoTxt(diffD(r.dates[r.dates.length - 1], today()))})).join('')}</div>`;
-  h += sec('Todos los productos', `<span class="dim">Toca para añadir</span>`);
-  h += CATS.filter(c => c.id !== 'otr').map(c => {
-    const prods = allProducts().filter(p => p.c === c.id), open = UI.open[c.id];
-    return `<div class="acc ${open ? 'open' : ''}" style="--cc:${c.col}"><button class="acc-h" data-act="acc" data-id="${c.id}"><span class="che">${c.e}</span><span class="chn">${esc(c.n)}</span><span class="chc">${prods.length}</span>${ic(open ? 'up' : 'down')}</button>${open ? `<div class="tiles sug">${prods.map(p => ptile(p)).join('')}</div>` : ''}</div>`;
-  }).join('');
+  h += sec('Explorar por pasillos', `<span class="dim">${allProducts().length} productos</span>`);
+  h += `<div class="cats">${CATS.map(c => { const n = allProducts().filter(p => p.c === c.id).length; return n ? `<button class="catc" style="--cc:${c.col}" data-act="browse" data-id="${c.id}"><span class="cce">${c.e}</span><b>${esc(c.n)}</b><small>${n}</small></button>` : ''; }).join('')}</div>
+  <button class="banner-btn" data-act="browse" data-id="" data-off="1">🔎 <span><b>¿No está? Busquen el producto real</b>, con marca y foto, entre miles</span><span class="go">Buscar ${ic('right')}</span></button>`;
   return h;
 }
 function addSuggest(q){
   const box = $('#add-sug'); if(!box) return;
   q = (q || '').trim();
-  if(!q){ box.innerHTML = ''; box.classList.remove('on'); return; }
+  if(!q){ box.innerHTML = ''; box.classList.remove('on'); if(UI.dirty){ UI.dirty = false; render(); } return; }
   const parts = splitInput(q);
   if(parts.length > 1){
     const parsed = parts.map(parseOne);
     box.innerHTML = `<div class="sug-multi"><span>${parsed.length} productos: ${parsed.map(p => esc(p.n)).join(', ')}</span><button class="btn pri sm" data-act="add-enter">Añadir los ${parsed.length}</button>${aiOn() ? `<button class="btn sm ai-b" data-act="ai-text">${ic('spark')} Con IA</button>` : ''}</div>`;
   } else {
     const one = parseOne(q), res = searchProducts(one.n, 10), exact = res.some(p => sameName(p.n, one.n));
-    box.innerHTML = `<div class="tiles sug">${res.map(p => ptile(p, {act: 'add-pick', q: one.q != null ? one.q : '', u: one.u})).join('')}${exact ? '' : `<button class="tile add new" data-act="add-enter"><span class="te">${esc(emojiFor(one.n))}</span><span class="tn">Añadir «${esc(one.n)}»</span>${one.q ? `<span class="tq">${esc(qtyTxt(one.q, one.u))}</span>` : ''}</button>`}</div>${aiOn() && q.split(' ').length > 3 ? `<button class="btn sm ai-b" data-act="ai-text">${ic('spark')} Entender con IA</button>` : ''}`;
+    box.innerHTML = `<div class="tiles sug">${res.map(p => ptile(p, {act: 'add-pick', q: one.q != null ? one.q : '', u: one.u})).join('')}${exact ? '' : `<button class="tile add new" data-act="add-enter"><span class="te">${esc(emojiFor(one.n))}</span><span class="tn">Añadir «${esc(one.n)}»</span>${one.q ? `<span class="tq">${esc(qtyTxt(one.q, one.u))}</span>` : ''}</button>`}</div>${one.n.length >= 3 ? `<button class="off-b" data-act="off-go" data-q="${esc(one.n)}">🔎 Buscar «${esc(one.n)}» con marca y foto</button><div class="off-res"></div>` : ''}${aiOn() && q.split(' ').length > 3 ? `<button class="btn sm ai-b" data-act="ai-text">${ic('spark')} Entender con IA</button>` : ''}`;
   }
   box.classList.add('on');
 }
@@ -85,7 +83,7 @@ function pgSuper(){
 function srow(i, st){
   const c = catOf(i.c), sub = [qtyTxt(i.q, i.u), i.nt].filter(Boolean).join(' · '), lp = !i.cart ? lastPrice(i.n, st) : null;
   return `<button class="srow ${i.cart ? 'in' : ''} ${i.urg && !i.cart ? 'urg' : ''} ${UI.flash === i.id ? 'flash' : ''}" style="--cc:${c.col}" data-act="it-tap" data-id="${esc(i.id)}" data-lp="it">
-    <span class="se">${esc(i.e || c.e)}</span><span class="sm"><b>${esc(i.n)}${i.urg && !i.cart ? ' 🔥' : ''}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span>
+    <span class="se">${pic(i)}</span><span class="sm"><b>${esc(i.n)}${i.urg && !i.cart ? ' 🔥' : ''}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span>
     ${lp ? `<span class="spr">≈ ${fmt(lp.p)}</span>` : ''}${S.people.length > 1 && i.by ? `<span class="tw" style="--c:${pcol(i.by)}">${esc(pinit(i.by))}</span>` : ''}<span class="sck">${ic('check')}</span></button>`;
 }
 

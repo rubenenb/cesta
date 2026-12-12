@@ -4,11 +4,12 @@ App HTML autocontenida (sin CDN) en español. Estilo de la casa: navy/ámbar, Os
 
 ## Estructura
 - `src/*.js` + `src/styles.css`, concatenados por `build.py` en este orden: catalog, core, ui, pages, actions, home, sync, ai, boot.
-  - `catalog.js`: pasillos (`CATS`) y catálogo de ~240 productos con emoji, sinónimos y unidad.
+  - `catalog.js`: pasillos (`CATS`) y catálogo de ~450 productos con emoji, sinónimos, unidad y subgrupo (líneas `# Subgrupo`).
   - `core.js`: estado, interpretar lo escrito (`parseOne`, `findProduct`), historial y predicciones («suele tocar»), precios.
   - `pages.js`: Lista, Modo súper, Despensa, Menú, Gastos, Ajustes y bienvenida. `actions.js`: acciones y hojas de edición.
   - `home.js`: Inicio (panel), análisis (`insights`, `priceMoves`, `storeCompare`), presupuesto (`set.budget`), ficha de producto, resumen del mes en historias (`storySlides`), celebración al terminar, reparto de la lista en pareja (`item.as`) y datos de ejemplo (`makeDemo`, `S.demo`: no se sincronizan).
   - `sync.js`: sincronización e invitación por enlace. `ai.js`: IA (apuntar, fotos, ticket, menú, receta paso a paso y asistente conversacional con herramientas: `CHAT_TOOLS`/`chatExec`).
+- Explorador por pasillos (`browseSheet`) y búsqueda de productos reales con marca y foto en Open Food Facts (`offSearch`: `es.openfoodfacts.org/cgi/search.pl` y, si falla, `search.openfoodfacts.org`; ~10 búsquedas/min, por eso solo al pulsar el botón). Las fotos (`item.img`) solo se pintan si vienen de `images.openfoodfacts.org`.
 - Textos de la app en español con «ustedes» (nunca «vosotros»). En escritorio (≥ 1000 px) la barra inferior pasa a ser lateral.
 - `build.py` → `dist/Cesta.html` (funciona con doble clic). `make_web.py` → versión instalable en la raíz (necesita Playwright para los iconos).
 - `tests/`: `test_smoke.py` (recorrido completo), `test_sync.py` (dos móviles contra un GitHub simulado), `test_ai.py` (API de Anthropic simulada), `test_offline.py`.

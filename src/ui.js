@@ -113,12 +113,15 @@ function applyTheme(){
 }
 
 /* ---------- mosaicos ---------- */
+const OFF_IMG = 'https://images.openfoodfacts.org/';
+/* foto del producto si la tiene (solo de Open Food Facts); si falla la carga, queda el emoji */
+const pic = x => x.img && String(x.img).startsWith(OFF_IMG) ? `<img src="${esc(x.img)}" alt="${esc(x.e || catOf(x.c).e)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(document.createTextNode(this.alt))">` : esc(x.e || catOf(x.c).e);
 function tile(i, o = {}){
   const c = catOf(i.c), q = qtyTxt(i.q, i.u);
   const sub = [q, i.nt].filter(Boolean).join(' · ');
   const lp = o.price ? lastPrice(i.n, o.store) : null;
   return `<button class="tile ${i.cart ? 'in' : ''} ${i.urg && !i.cart ? 'urg' : ''} ${UI.flash === i.id ? 'flash' : ''} ${o.big ? 'big' : ''}" style="--cc:${c.col}" data-act="${o.act || 'it-tap'}" data-id="${esc(i.id)}" data-lp="it">
-    <span class="te">${esc(i.e || c.e)}</span>
+    <span class="te">${pic(i)}</span>
     <span class="tn">${esc(i.n)}</span>
     ${sub ? `<span class="tq">${esc(sub)}</span>` : ''}
     ${lp ? `<span class="tp">≈ ${fmt(lp.p)}</span>` : ''}
@@ -130,8 +133,8 @@ function tile(i, o = {}){
 /* mosaico de producto para añadir (catálogo, sugerencias, recientes) */
 function ptile(p, o = {}){
   const c = catOf(p.c);
-  return `<button class="tile add ${o.cls || ''}" style="--cc:${c.col}" data-act="${o.act || 'p-add'}" data-n="${esc(p.n)}" data-e="${esc(p.e || '')}" data-c="${esc(p.c || '')}" ${o.q ? `data-q="${esc(o.q)}" data-u="${esc(o.u || '')}"` : ''} ${o.attrs || ''}>
-    <span class="te">${esc(p.e || c.e)}</span><span class="tn">${esc(p.n)}</span>${o.sub ? `<span class="tq">${o.sub}</span>` : ''}${o.badge ? `<span class="tb">${o.badge}</span>` : ''}</button>`;
+  return `<button class="tile add ${o.cls || ''}" style="--cc:${c.col}" data-act="${o.act || 'p-add'}" data-n="${esc(p.n)}" data-e="${esc(p.e || '')}" data-c="${esc(p.c || '')}" ${p.img ? `data-img="${esc(p.img)}"` : ''} ${o.q ? `data-q="${esc(o.q)}" data-u="${esc(o.u || '')}"` : ''} ${o.attrs || ''}>
+    <span class="te">${pic(p)}</span><span class="tn">${esc(p.n)}</span>${o.sub ? `<span class="tq">${o.sub}</span>` : ''}${o.badge ? `<span class="tb">${o.badge}</span>` : ''}</button>`;
 }
 const catHead = (cid, n, right = '') => { const c = catOf(cid); return `<div class="ch" style="--cc:${c.col}"><span class="che">${c.e}</span><span class="chn">${esc(c.n)}</span><span class="chc">${n}</span>${right}</div>`; };
 

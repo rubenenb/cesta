@@ -14,7 +14,9 @@ const CATS = [
   {id:'dul', n:'Desayuno, dulces y snacks', e:'🍪', col:'#c75b8e'},
   {id:'beb', n:'Bebidas', e:'🥤', col:'#159a9a'},
   {id:'con', n:'Congelados', e:'🧊', col:'#3aa7d4'},
+  {id:'pre', n:'Platos preparados', e:'🍱', col:'#e07b39'},
   {id:'hig', n:'Higiene y cuidado', e:'🧴', col:'#8a69d4'},
+  {id:'bbe', n:'Bebé', e:'🍼', col:'#e58fb1'},
   {id:'lim', n:'Limpieza y hogar', e:'🧽', col:'#3c9d8f'},
   {id:'mas', n:'Mascotas', e:'🐾', col:'#9a7b5a'},
   {id:'far', n:'Farmacia', e:'💊', col:'#d9667a'},
@@ -25,214 +27,498 @@ const CAT_IDS = CATS.map(c => c.id);
 const catOf = id => CAT_MAP[id] || CAT_MAP.otr;
 
 const CATALOG_TXT = {
-fru: `🍌|Plátanos|platano,banana,bananas|ud
-🍎|Manzanas|manzana|kg
-🍐|Peras|pera|kg
-🍊|Naranjas|naranja|kg
-🍊|Mandarinas|mandarina|kg
-🍋|Limones|limon,lima,limas|ud
+fru: `# Fruta
+🍌|Plátanos|platano,banana,bananas,cambur,cambures|kg
+🍎|Manzanas|manzana,manzana golden,manzana fuji|kg
+🍐|Peras|pera,pera conferencia|kg
+🍊|Naranjas|naranja,naranjas de zumo|kg
+🍊|Mandarinas|mandarina,clementinas|kg
+🍋|Limones|limon|ud
+🍈|Limas|lima|ud
 🍇|Uvas|uva|kg
 🍓|Fresas|fresa,fresones|bandeja
-🫐|Arándanos|arandano,frutos rojos|bandeja
-🍉|Sandía|sandia|ud
+🫐|Arándanos|arandano|bandeja
+🍒|Frambuesas|frambuesa,moras,frutos rojos|bandeja
+🍉|Sandía|sandia,patilla|ud
 🍈|Melón|melon|ud
 🍍|Piña|pina|ud
 🥝|Kiwis|kiwi|ud
-🍑|Melocotones|melocoton,nectarina,nectarinas|kg
+🍑|Melocotones|melocoton,durazno,duraznos|kg
+🍑|Nectarinas|nectarina,paraguayos,paraguayo|kg
+🍑|Albaricoques|albaricoque|kg
+🟣|Ciruelas|ciruela|kg
 🥭|Mango|mangos|ud
-🍒|Cerezas|cereza|kg
+🍒|Cerezas|cereza,picotas|kg
 🥑|Aguacates|aguacate,palta|ud
-🍅|Tomates|tomate,tomates cherry,cherry|kg
+🥥|Coco|cocos|ud
+🍈|Papaya|lechosa|ud
+🟤|Higos|higo,brevas|bandeja
+🍎|Granada|granadas|ud
+🟠|Caquis|caqui,persimon|kg
+🟡|Maracuyá|parchita,fruta de la pasion|ud
+🍊|Pomelo|pomelos,toronja|ud
+🍌|Plátano macho|platano verde,platano maduro,platano para freir,topocho|ud
+# Verdura
+🍅|Tomates|tomate,tomate de ensalada,tomate pera,tomate rama|kg
+🍅|Tomates cherry|cherry,cherrys|bandeja
 🥔|Patatas|patata,papas,papa|kg
-🧅|Cebollas|cebolla,cebolleta|kg
+🧅|Cebollas|cebolla|kg
+🧅|Cebolla morada|cebolla roja|ud
+🧅|Cebolletas|cebolleta,cebollin,cebollino|ud
 🧄|Ajos|ajo,cabeza de ajo|ud
 🥕|Zanahorias|zanahoria|kg
 🥦|Brócoli|brocoli,brocolis|ud
-🥬|Lechuga|lechugas,lechuga iceberg,cogollos|ud
+🥦|Coliflor|coliflores|ud
+🥬|Lechuga|lechugas,lechuga iceberg,lechuga romana|ud
+🥬|Cogollos|cogollo|paquete
 🥗|Ensalada en bolsa|canonigos,rucula,mezclum,ensalada|bolsa
 🥒|Pepino|pepinos|ud
 🥒|Calabacín|calabacin,calabacines|ud
-🫑|Pimientos|pimiento,pimiento rojo,pimiento verde|ud
+🫑|Pimientos|pimiento,pimiento rojo,pimiento verde,pimenton fresco|ud
+🌶️|Pimientos de Padrón|pimientos del padron|bolsa
+🌶️|Guindillas|guindilla,chile,chiles,aji,aji dulce,jalapeños|ud
 🍆|Berenjena|berenjenas|ud
-🌽|Maíz|maiz,mazorca|ud
-🍄|Champiñones|champinon,champiñon,setas|bandeja
+🌽|Maíz|maiz,mazorca,mazorcas,jojoto|ud
+🍄|Champiñones|champinon,champiñon|bandeja
+🍄|Setas|seta,shiitake,portobello|bandeja
 🥬|Espinacas|espinaca|bolsa
-🫛|Judías verdes|judias verdes,judia verde|kg
-🍠|Boniato|boniatos,batata|kg
-🎃|Calabaza|calabazas|ud
-🌿|Perejil|cilantro,hierbas frescas,albahaca|ud
-🥬|Puerros|puerro|ud
+🥬|Acelgas|acelga|ud
+🥬|Repollo|col,lombarda|ud
+🥬|Kale|col rizada|bolsa
+🫛|Judías verdes|judias verdes,judia verde,vainitas|kg
+🫛|Guisantes frescos||kg
+🍠|Boniato|boniatos,batata,camote|kg
+🎃|Calabaza|calabazas,auyama|ud
+🥬|Puerros|puerro,ajoporro|ud
+🥬|Apio|apio españa,celeri|ud
+🌱|Espárragos|esparrago,esparragos trigueros|ud
+🌱|Alcachofas|alcachofa|kg
+🟣|Remolacha|remolachas|ud
+⚪|Nabos|nabo,rabanos,rabanitos|ud
+🥔|Yuca|mandioca|kg
 🫚|Jengibre|jengibre fresco|ud
-🍌|Plátano macho|platano verde,platano para freir|ud`,
-pan: `🥖|Pan|barra de pan,barra,baguette,pan del dia|ud
-🍞|Pan de molde|pan bimbo,pan de sandwich,pan integral|paquete
-🥐|Croissants|croissant,cruasanes,cruasan|paquete
-🫓|Tortillas de trigo|wraps,wrap,fajitas|paquete
+# Hierbas frescas
+🌿|Perejil||ud
+🌿|Cilantro||ud
+🌿|Albahaca||ud
+🌿|Hierbabuena|menta|ud
+🌿|Romero|tomillo,eneldo|ud
+🌱|Brotes|germinados,brotes de soja|bandeja`,
+pan: `# Pan
+🥖|Pan|barra de pan,barra,baguette,pan del dia,canilla|ud
+🍞|Pan de molde|pan bimbo,pan de sandwich|paquete
+🍞|Pan integral|pan de centeno,pan de semillas|ud
+🥯|Pan de pueblo|hogaza,pan gallego,chapata|ud
 🍔|Pan de hamburguesa|panes de hamburguesa|paquete
 🌭|Pan de perrito|pan de hot dog|paquete
-🥨|Picos de pan|picos,colines,regañas|paquete`,
-car: `🍗|Pechuga de pollo|pechugas de pollo,filetes de pollo,pechuga,pollo|kg
-🍗|Muslos de pollo|contramuslos,muslos,alitas,alas de pollo|kg
+🫓|Pan de pita|pita,pan arabe|paquete
+🫓|Tortillas de trigo|wraps,wrap,fajitas|paquete
+🌮|Tortillas de maíz|tortillas para tacos|paquete
+🍞|Pan tostado|biscotes,tostadas|paquete
+🥨|Picos de pan|picos,colines,regañas|paquete
+🥯|Bagels|bagel|paquete
+# Bollería
+🥐|Croissants|croissant,cruasanes,cruasan|paquete
+🍩|Donuts|donut,donas,rosquillas|paquete
+🧁|Magdalenas|magdalena,muffins,bolleria|paquete
+🥐|Napolitanas|napolitana,caracolas,palmeras|paquete
+🍰|Bizcocho|bizcochos,sobaos,ensaimadas|ud
+🥧|Empanada|empanada gallega|ud
+🍰|Tarta|tartas,pastel,torta|ud`,
+car: `# Pollo y pavo
+🍗|Pechuga de pollo|pechugas de pollo,filetes de pollo,pechuga,pollo|kg
+🍗|Muslos de pollo|contramuslos,muslos|kg
+🍗|Alitas de pollo|alitas,alas de pollo|kg
 🐔|Pollo entero|pollo asado,pollo de corral|ud
+🍗|Pollo troceado|pollo en trozos,jamoncitos|kg
+🦃|Filetes de pavo|pavo|kg
+🍔|Hamburguesas de pollo|burger de pollo|paquete
+# Ternera
 🥩|Filetes de ternera|ternera,filete,filetes,bistec|kg
+🥩|Entrecot|chuleton,solomillo de ternera,lomo de res|kg
 🥩|Carne picada|carne molida,picada|kg
+🥩|Carne para guisar|ragout,carne de guiso,morcillo,aguja|kg
+🍔|Hamburguesas|hamburguesa,burger meat|paquete
+🥩|Falda para mechar|carne mechada,falda|kg
+🥩|Albóndigas|albondiga|bandeja
+# Cerdo
 🍖|Lomo de cerdo|lomo,cinta de lomo,cerdo|kg
 🍖|Chuletas|chuleta,chuletas de cerdo|kg
 🍖|Costillas|costilla,costillas de cerdo|kg
-🥓|Bacon|beicon,panceta|paquete
+🍖|Solomillo de cerdo|solomillo|kg
+🥓|Bacon|beicon,panceta,tocineta|paquete
+🥩|Secreto ibérico|secreto,presa,pluma|kg
 🌭|Salchichas|salchicha,frankfurt|paquete
-🍔|Hamburguesas|hamburguesa,burger meat|paquete
-🦃|Filetes de pavo|pavo|kg
-🐑|Cordero|chuletas de cordero|kg
-🍢|Pinchos morunos|pinchos|bandeja`,
-pes: `🐟|Merluza|merluzas,lomos de merluza|kg
+🌭|Salchichas frescas|longaniza,butifarra,chistorra|bandeja
+🍖|Codillo|lacon|ud
+🥓|Torreznos|chicharron,chicharrones|bandeja
+# Otras carnes
+🐑|Cordero|chuletas de cordero,paletilla|kg
+🐇|Conejo||ud
+🍢|Pinchos morunos|pinchos,brochetas|bandeja
+🍖|Hígado|higado,casqueria,callos|kg`,
+pes: `# Pescado
+🐟|Merluza|merluzas,lomos de merluza|kg
 🍣|Salmón|salmon,lomos de salmon|kg
 🐟|Bacalao|bacalao fresco,bacalao desalado|kg
 🐟|Dorada|doradas|ud
 🐟|Lubina|lubinas|ud
-🍤|Gambas|langostinos,gamba,camarones|kg
-🦑|Calamares|calamar,chipirones,sepia|kg
+🐟|Atún fresco|atun rojo,bonito fresco|kg
+🐟|Lenguado|gallo,gallos|kg
+🐟|Rape|rodaballo|kg
+🐟|Trucha|truchas|ud
+🐟|Sardinas|sardina|kg
+🐟|Boquerones|boqueron,anchoas frescas|kg
+🐟|Caballa|jurel|kg
+🐟|Pez espada|emperador|kg
+🍣|Salmón ahumado|ahumados|paquete
+🍥|Surimi|palitos de cangrejo,gulas|paquete
+# Marisco
+🍤|Gambas|gamba,camarones|kg
+🍤|Langostinos|langostino|kg
+🦑|Calamares|calamar,chipirones|kg
+🦑|Sepia|choco,chocos|kg
 🐙|Pulpo|pulpo cocido|kg
-🦪|Mejillones|mejillon,almejas|kg
-🐟|Sardinas|boquerones,sardina|kg`,
-cha: `🍖|Jamón serrano|jamon,jamon serrano,jamon iberico|paquete
+🦪|Mejillones|mejillon|kg
+🦪|Almejas|almeja,berberechos,navajas|kg
+🦀|Marisco|necoras,centollo,buey de mar,cigalas|kg`,
+cha: `# Embutido
+🍖|Jamón serrano|jamon,jamon iberico|paquete
 🥓|Jamón cocido|jamon york,jamon dulce,york|paquete
 🦃|Pechuga de pavo|pavo en lonchas,fiambre de pavo|paquete
 🌭|Chorizo|chorizos|paquete
 🍕|Salchichón|salchichon,fuet,embutido|paquete
+🥓|Lomo embuchado|caña de lomo|paquete
+🥓|Mortadela|chopped|paquete
+🌭|Morcilla|morcillas|ud
+🥩|Cecina||paquete
+🫙|Paté|pate,sobrasada|ud
+🥓|Taquitos de jamón|taquitos,taquitos de bacon,bacon en tiras|paquete
+# Quesos
 🧀|Queso en lonchas|queso de sandwich,lonchas de queso|paquete
 🧀|Queso rallado|queso para pizza,rallado|bolsa
 🧀|Queso fresco|queso burgos,requeson|ud
 🧀|Mozzarella|mozarella,burrata|ud
 🧀|Queso curado|queso manchego,queso semicurado,queso|ud
+🧀|Queso tierno|queso de tetilla,queso gallego|ud
+🧀|Queso de cabra|rulo de cabra|ud
+🧀|Queso azul|roquefort,gorgonzola,cabrales|ud
+🧀|Parmesano|grana padano|ud
+🧀|Queso feta|feta|ud
+🧀|Queso llanero|queso blanco,queso latino,queso de mano,queso para arepas|ud
+🧀|Quesitos|babybel|paquete
+# Frescos preparados
 🫙|Hummus|humus|ud
-🥟|Masa de empanada|hojaldre,masa de pizza,masa quebrada|ud`,
-lac: `🥛|Leche|leche entera,leche semidesnatada,leche desnatada,brick de leche|L
+🥑|Guacamole||ud
+🥟|Masa de empanada|hojaldre,masa de pizza,masa quebrada|ud
+🍝|Pasta fresca|raviolis,tortellini,ñoquis|paquete`,
+lac: `# Leche y bebidas vegetales
+🥛|Leche|leche entera,leche semidesnatada,leche desnatada,brick de leche|L
 🥛|Leche sin lactosa|leche deslactosada|L
-🌾|Bebida de avena|leche de avena,bebida vegetal,leche de almendras,bebida de soja|L
+🌾|Bebida de avena|leche de avena|L
+🥛|Bebida de almendras|leche de almendras|L
+🥛|Bebida de soja|leche de soja,bebida vegetal|L
+🥥|Leche de coco||lata
+🥛|Leche condensada|leche evaporada|bote
+🥛|Leche en polvo||bote
+# Huevos y mantequilla
 🥚|Huevos|huevo,docena de huevos|docena
-🧈|Mantequilla|margarina|ud
+🧈|Mantequilla||ud
+🧈|Margarina||ud
+# Yogures y postres
 🥣|Yogures|yogur,yogurt,yogures naturales|pack
-🥣|Yogur griego|griego,yogur proteico,skyr|pack
-🍮|Natillas|flan,flanes,postres|pack
-🥛|Nata para cocinar|nata,nata liquida,crema de leche|ud
+🥣|Yogur griego|griego|pack
+🥣|Yogur proteico|skyr,yogur de proteinas|pack
+🥤|Yogur líquido|actimel,yogur bebible|pack
 🥛|Kéfir|kefir|ud
-🧀|Queso crema|philadelphia,queso untar|ud`,
-des: `🍝|Pasta|espaguetis,macarrones,tallarines,spaghetti,penne,fusilli|paquete
-🍚|Arroz|arroz blanco,arroz basmati,arroz bomba|kg
+🍮|Natillas||pack
+🍮|Flan|flanes|pack
+🍮|Arroz con leche|cuajada|pack
+🧀|Queso batido|queso cottage,requeson batido|ud
+# Nata y untables
+🥛|Nata para cocinar|nata,nata liquida,crema de leche|ud
+🍦|Nata montada|nata para montar|ud
+🧀|Queso crema|philadelphia,queso untar,queso de untar|ud`,
+des: `# Pasta, arroz y legumbres
+🍝|Pasta|macarrones,penne,fusilli,pasta corta|paquete
+🍝|Espaguetis|spaghetti,tallarines|paquete
+🍜|Fideos|fideo,fideos de sopa|paquete
+🍜|Noodles|ramen,fideos chinos,fideos de arroz|paquete
+🍝|Placas de lasaña|lasaña,canelones|paquete
+🍚|Arroz|arroz blanco,arroz largo|kg
+🍚|Arroz basmati|arroz jazmin,arroz integral|kg
+🍚|Arroz redondo|arroz bomba,arroz para paella|kg
+🥣|Cuscús|cuscus,quinoa,bulgur|paquete
 🫘|Garbanzos|garbanzo|bote
 🫘|Lentejas|lenteja|bote
-🫘|Alubias|judias,frijoles,caraotas,caraotas negras|bote
+🫘|Alubias|judias,judias blancas,frijoles,fabes|bote
+🫘|Caraotas negras|frijoles negros,caraotas,alubias negras|paquete
+🥫|Legumbres cocidas|legumbres|bote
+# Harinas y repostería
 🫓|Harina de maíz|harina pan,harina para arepas,harina precocida|kg
-🌾|Harina de trigo|harina,harina de reposteria|kg
+🌾|Harina de trigo|harina,harina de reposteria,harina de fuerza|kg
+🌽|Maicena|fecula de maiz|caja
+🍞|Pan rallado|pan molido,rebozado|paquete
+🧁|Levadura|levadura quimica,impulsor,levadura fresca|ud
+🍬|Azúcar|azucar,azucar moreno|kg
+🍬|Azúcar glas|azucar glass|paquete
+🍯|Edulcorante|stevia,sacarina|ud
+🍫|Chocolate para postres|chocolate de cobertura,pepitas de chocolate|ud
+🍮|Gelatina|preparado de flan|caja
+🌿|Vainilla|esencia de vainilla|ud
+🟤|Papelón|panela|ud
+# Aceites y condimentos
 🫒|Aceite de oliva|aceite,aove,aceite de oliva virgen|L
-🌻|Aceite de girasol|aceite de girasol|L
+🌻|Aceite de girasol||L
 🧂|Sal|sal fina,sal gorda|ud
-🍬|Azúcar|azucar,edulcorante,stevia|kg
-🥫|Tomate frito|tomate frito,salsa de tomate|bote
+🍶|Vinagre|vinagre de jerez,vinagre de vino,vinagre de manzana|ud
+🍶|Vinagre balsámico|modena|ud
+🌶️|Especias|comino,curry,canela,curcuma,nuez moscada|ud
+🌶️|Pimentón|pimenton dulce,pimenton picante|ud
+🌿|Orégano|oregano|ud
+⚫|Pimienta|pimienta negra|ud
+🍃|Laurel||ud
+🧄|Ajo en polvo|cebolla en polvo,adobo|ud
+🥣|Caldo|caldo de pollo,caldo de verduras,caldo de carne|L
+🧊|Pastillas de caldo|avecrem,cubitos de caldo|caja
+# Salsas
+🥫|Tomate frito|salsa de tomate|bote
 🥫|Tomate triturado|tomate natural,tomate en lata|lata
-🐟|Atún en lata|atun,atun en aceite,bonito|pack
-🌽|Maíz dulce|maiz dulce,maiz en lata|lata
-🫒|Aceitunas|aceituna,olivas|bote
-🥣|Caldo|caldo de pollo,caldo de verduras,pastillas de caldo,avecrem|ud
-🌶️|Especias|oregano,pimenton,comino,pimienta,curry,canela|ud
-🍶|Vinagre|vinagre de jerez,vinagre de vino|ud
+🍅|Tomate concentrado|pasta de tomate|lata
 🫙|Mayonesa|mayo,alioli|bote
 🍅|Kétchup|ketchup,catsup|bote
 🌭|Mostaza|mostaza dijon|bote
-🍜|Fideos|fideo,fideos de sopa,noodles|paquete
-🍞|Pan rallado|pan molido,rebozado|paquete
-🍫|Levadura|levadura quimica,impulsor|ud
-🍝|Salsa para pasta|salsa boloñesa,pesto,salsa carbonara|bote
-🥫|Legumbres cocidas|legumbres|bote
-🍖|Conservas|conserva,mejillones en lata,berberechos,sardinas en lata|lata
-🧂|Sésamo|semillas,chia,semillas de chia|ud
-🍲|Sopa de sobre|sopa|ud`,
-dul: `☕|Café|cafe,cafe molido,capsulas de cafe,cafe soluble,nespresso|paquete
-🍵|Té e infusiones|te,infusion,manzanilla,poleo|caja
-🥣|Cereales|cereal,muesli,granola,corn flakes|caja
+🍝|Salsa para pasta|boloñesa,pesto,carbonara|bote
+🥢|Salsa de soja|soja,teriyaki|ud
+🌶️|Salsa picante|tabasco,sriracha|ud
+🍖|Salsa barbacoa|bbq|ud
+🥗|Salsa para ensalada|salsa cesar,salsa de yogur|ud
+🧄|Salsa de ajo|salsa rosa,guasacaca|ud
+# Conservas
+🐟|Atún en lata|atun,atun en aceite,bonito|pack
+🐟|Sardinas en lata|sardinillas,caballa en lata|lata
+🦪|Mejillones en lata|berberechos en lata,conservas|lata
+🐟|Anchoas|anchoa|lata
+🌽|Maíz dulce|maiz dulce,maiz en lata|lata
+🫒|Aceitunas|aceituna,olivas|bote
+🥒|Pepinillos|encurtidos,alcaparras|bote
+🫑|Pimientos del piquillo|pimientos asados,piquillos|bote
+🌱|Espárragos en conserva|esparragos blancos|bote
+🍄|Champiñones en lata||lata
+🫛|Guisantes en lata||lata
+🍑|Fruta en almíbar|melocoton en almibar,piña en almibar|lata
+# Otros
+🍲|Sopa de sobre|sopa,crema de sobre|ud
+🥔|Puré de patatas|pure|caja
+🌰|Semillas|sesamo,chia,lino|ud`,
+dul: `# Desayuno
+☕|Café|cafe,cafe molido,cafe en grano|paquete
+☕|Cápsulas de café|capsulas,nespresso,dolce gusto|caja
+☕|Café soluble|nescafe,descafeinado|bote
+🍵|Té|te,te verde,te negro|caja
+🍵|Infusiones|infusion,manzanilla,poleo,tila|caja
+🥣|Cereales|cereal,corn flakes|caja
+🥣|Muesli|granola|paquete
 🌾|Copos de avena|avena,porridge|paquete
-🍪|Galletas|galleta,galletas maria,cookies|paquete
-🍫|Chocolate|tableta de chocolate,chocolate negro,bombones|ud
 🍫|Cacao en polvo|cola cao,colacao,nesquik,cacao|bote
 🍯|Miel|miel de flores|bote
 🍓|Mermelada|confitura|bote
-🧁|Magdalenas|bolleria,bizcocho,donuts,dulces|paquete
-🥔|Patatas fritas|patatas de bolsa,chips,snacks|bolsa
-🍿|Palomitas|palomitas de microondas|paquete
-🥜|Frutos secos|almendras,nueces,cacahuetes,anacardos,pistachos|bolsa
-🥜|Crema de cacahuete|mantequilla de cacahuete|bote
-🍬|Golosinas|gominolas,caramelos,chuches,chicles|bolsa
-🍘|Tortitas de arroz|tortitas,tortitas de maiz|paquete
-🧇|Tortitas para sartén|crepes,gofres,pancakes|paquete
-🍫|Barritas|barritas de cereales,barritas energeticas,barritas proteicas|pack`,
-beb: `💧|Agua|agua mineral,garrafa de agua,botellas de agua|pack
-🥤|Refrescos|refresco,cola,coca cola,fanta,aquarius,tonica,gaseosa|pack
-🧃|Zumo|zumo de naranja,zumos,nectar|L
-🍺|Cerveza|cervezas,birra,latas de cerveza|pack
-🍷|Vino|vino tinto,vino blanco,vinos,albariño,rioja|botella
-🍾|Cava|champan,espumoso,sidra|botella
+🍫|Crema de cacao|nutella,nocilla|bote
+🥜|Crema de cacahuete|mantequilla de cacahuete,mantequilla de mani|bote
+🧇|Tortitas|crepes,gofres,pancakes,panquecas|paquete
+🍯|Sirope|sirope de arce,dulce de leche,arequipe|bote
+# Dulces
+🍪|Galletas|galleta,galletas maria,cookies|paquete
+🍫|Chocolate|tableta de chocolate,chocolate negro,chocolate con leche|ud
+🍬|Bombones|bombon|caja
+🍬|Golosinas|gominolas,caramelos,chuches|bolsa
+🍬|Chicles|chicle|paquete
+🍫|Barritas|barritas de cereales,barritas energeticas,barritas proteicas|pack
+🍰|Turrón|turron,polvorones,mazapan|ud
+# Snacks
+🥔|Patatas fritas|patatas de bolsa,chips|bolsa
+🌽|Nachos|doritos,tortilla chips|bolsa
+🍿|Palomitas|palomitas de microondas,cotufas|paquete
+🥜|Frutos secos|almendras,nueces,anacardos,pistachos,avellanas|bolsa
+🥜|Cacahuetes|cacahuete,mani|bolsa
+🌻|Pipas|quicos,kikos|bolsa
+🍘|Tortitas de arroz|tortitas de maiz|paquete
+🍪|Galletas saladas|crackers|paquete
+🥨|Snacks|gusanitos,cortezas,aperitivos|bolsa
+🍇|Pasas|datiles,orejones,fruta deshidratada|bolsa`,
+beb: `# Agua y refrescos
+💧|Agua|agua mineral,garrafa de agua,botellas de agua|pack
+🫧|Agua con gas|soda,sifon|botella
+🥤|Refrescos|refresco,gaseosa|pack
+🥤|Cola|coca cola,cocacola,pepsi|pack
+🍊|Refresco de naranja|fanta,kas|pack
+🍋|Refresco de limón|sprite,seven up|pack
+🥤|Tónica|tonica|pack
+🧊|Té frío|nestea,te helado|botella
 🥤|Bebida isotónica|isotonica,aquarius,powerade,gatorade|botella
 ⚡|Bebida energética|red bull,monster,energetica|lata
-🥃|Licores|ron,ginebra,whisky,vodka,licor|botella
-🥛|Batidos|batido,batido de chocolate|pack`,
-con: `🍕|Pizza|pizzas,pizza congelada|ud
+🧉|Malta|maltin|pack
+# Zumos y batidos
+🧃|Zumo|zumo de naranja,zumos,nectar,jugo|L
+🍅|Gazpacho|salmorejo|L
+🥛|Batidos|batido,batido de chocolate|pack
+🥛|Horchata||L
+# Cerveza, vino y licores
+🍺|Cerveza|cervezas,birra,latas de cerveza|pack
+🍺|Cerveza sin alcohol|cerveza 0,0,cerveza sin|pack
+🍷|Vino|vino tinto,vinos,rioja,ribera|botella
+🥂|Vino blanco|albariño,verdejo,rosado|botella
+🍾|Cava|champan,espumoso|botella
+🍏|Sidra||botella
+🍹|Vermut|tinto de verano,sangria|botella
+🥃|Ron||botella
+🥃|Whisky||botella
+🍸|Ginebra|vodka|botella
+🥃|Licores|licor,tequila,orujo|botella`,
+con: `# Congelados
+🍕|Pizza|pizzas,pizza congelada|ud
 🧊|Hielo|bolsa de hielo,cubitos|bolsa
-🍦|Helado|helados,polos,tarrina|ud
-🥦|Verduras congeladas|menestra,salteado de verduras,guisantes|bolsa
+🍦|Helado|helados,tarrina de helado|ud
+🍦|Polos|polo,helados de hielo|caja
+🥦|Verduras congeladas|menestra,salteado de verduras|bolsa
+🫛|Guisantes congelados|guisantes|bolsa
+🥬|Espinacas congeladas||bolsa
 🍟|Patatas congeladas|patatas fritas congeladas,patatas para freir|bolsa
-🐟|Pescado congelado|merluza congelada,varitas de pescado,palitos de pescado|bolsa
+🐟|Pescado congelado|merluza congelada|bolsa
+🐟|Varitas de pescado|palitos de pescado|caja
 🍗|Nuggets|nuggets de pollo,empanados,san jacobos|bolsa
-🥟|Croquetas|croqueta,empanadillas|bolsa
-🍤|Marisco congelado|gambas congeladas,langostinos congelados|bolsa`,
-hig: `🧻|Papel higiénico|papel de baño,rollos de papel|paquete
+🥟|Croquetas|croqueta|bolsa
+🥟|Empanadillas|empanadilla|bolsa
+🍤|Gambas congeladas|langostinos congelados,marisco congelado|bolsa
+🦑|Anillas de calamar|calamares a la romana|bolsa
+🍔|Hamburguesas congeladas||caja
+🍝|Lasaña congelada|canelones congelados|ud
+🥟|Gyozas|dumplings,rollitos de primavera|bolsa
+🧀|Tequeños|deditos de queso|caja
+🍓|Fruta congelada|frutos rojos congelados|bolsa
+🍚|Arroz congelado|salteado de arroz,paella congelada|bolsa
+🥖|Pan congelado||bolsa
+🍰|Tarta helada|tarta congelada|ud`,
+pre: `# Listo para comer
+🍳|Tortilla de patatas|tortilla española|ud
+🥗|Ensaladilla|ensaladilla rusa|ud
+🍱|Platos preparados|plato preparado,comida preparada|ud
+🥪|Sándwiches|sandwich,bocadillo,bocadillos|ud
+🍣|Sushi||bandeja
+🥗|Ensalada preparada|ensalada cesar,ensalada de pasta|ud
+🍲|Cremas y sopas|crema de verduras,crema de calabaza,sopa preparada|ud
+🍛|Arroz preparado|vasitos de arroz|pack
+🥟|Empanadas rellenas|empanadas argentinas|ud
+🍕|Pizza fresca||ud
+🧆|Proteína vegetal|falafel,hamburguesa vegetal,tofu,seitan|ud`,
+hig: `# Baño
+🧻|Papel higiénico|papel de baño,rollos de papel|paquete
+🧼|Gel de ducha|gel,gel de baño|ud
 🧴|Champú|champu,shampoo|ud
 🧴|Acondicionador|suavizante de pelo,mascarilla de pelo|ud
-🧼|Gel de ducha|gel,gel de baño|ud
-🧼|Jabón de manos|jabon,jabon liquido|ud
+🧼|Jabón de manos|jabon,jabon liquido,pastilla de jabon|ud
+🧴|Desodorante|desodorantes|ud
 🪥|Pasta de dientes|dentifrico,colgate,pasta dental|ud
 🪥|Cepillo de dientes|cepillos de dientes,recambios cepillo|ud
-🧴|Desodorante|desodorantes|ud
-🪒|Cuchillas de afeitar|cuchillas,maquinillas,espuma de afeitar|paquete
-🧴|Crema hidratante|crema,crema corporal,crema de manos|ud
+🧴|Enjuague bucal|colutorio,listerine|ud
+🦷|Hilo dental|seda dental|ud
+# Cuidado personal
+🪒|Cuchillas de afeitar|cuchillas,maquinillas|paquete
+🧴|Espuma de afeitar|gel de afeitar|ud
+🧴|Crema hidratante|crema,crema corporal,body milk|ud
+🧴|Crema de manos||ud
+🧴|Crema facial|serum,contorno de ojos|ud
 ☀️|Protector solar|crema solar,protector|ud
-🌸|Compresas y tampones|compresas,tampones,salvaslips|paquete
+💄|Maquillaje|rimel,pintalabios|ud
+🧴|Desmaquillante|agua micelar,discos desmaquillantes|ud
+💅|Quitaesmalte|esmalte,acetona|ud
+🧴|Gomina|laca,espuma de pelo,cera de pelo|ud
+🎨|Tinte|tinte de pelo|ud
+🌸|Compresas|compresa,salvaslips|paquete
+🌸|Tampones|tampon,copa menstrual|caja
 🤧|Pañuelos|clinex,kleenex,pañuelos de papel|paquete
-🧻|Toallitas|toallitas humedas,toallitas desmaquillantes|paquete
-🦻|Bastoncillos|algodon,discos desmaquillantes|paquete
-🧴|Enjuague bucal|colutorio,listerine,seda dental|ud`,
-lim: `🧺|Detergente|detergente ropa,jabon de ropa,capsulas lavadora|ud
+🧻|Toallitas|toallitas humedas|paquete
+🦻|Bastoncillos|algodon|paquete
+🌺|Colonia|perfume|ud
+🎀|Gomas de pelo|peine,cepillo de pelo,horquillas|ud`,
+bbe: `# Bebé
+🍼|Pañales|pañal|paquete
+🧻|Toallitas de bebé||paquete
+🍼|Leche de fórmula|leche de continuacion|bote
+🥣|Potitos|papilla,cereales de bebe|pack
+🧴|Crema del pañal|gel de bebe|ud`,
+lim: `# Ropa
+🧺|Detergente|detergente ropa,jabon de ropa,capsulas lavadora|ud
 🌸|Suavizante|suavizante de ropa|ud
-🍽️|Lavavajillas|pastillas lavavajillas,fairy,jabon de platos|ud
-🧹|Friegasuelos|fregasuelos,limpiador de suelos|ud
+🧴|Quitamanchas|blanqueador,vanish|ud
+# Cocina
+🍽️|Lavavajillas|pastillas lavavajillas|ud
+🧴|Lavavajillas a mano|fairy,jabon de platos,mistol|ud
+🧂|Sal para lavavajillas|abrillantador|ud
 🧽|Estropajos|estropajo,esponjas|paquete
 🧻|Papel de cocina|rollo de cocina,papel absorbente|paquete
+🧻|Servilletas|servilleta|paquete
+🧻|Papel de aluminio|papel albal|rollo
+🧻|Film transparente|papel film|rollo
+🧻|Papel de horno|papel vegetal|rollo
+🛍️|Bolsas de congelar|bolsas zip,bolsas de bocadillo|caja
+🥡|Táperes|tuppers,fiambreras|ud
+🍽️|Platos y vasos desechables|vasos de plastico,platos de carton,cubiertos de plastico|paquete
+# Casa
 🗑️|Bolsas de basura|bolsas basura|rollo
+🧹|Friegasuelos|fregasuelos,limpiador de suelos|ud
 🧴|Lejía|lejia,cloro|ud
-🧴|Limpiador multiusos|multiusos,desengrasante,limpiahogar|ud
-🧽|Bayetas|bayeta,trapos,microfibra|paquete
+🧴|Limpiador multiusos|multiusos,limpiahogar|ud
+🧴|Desengrasante|quitagrasas,kh7|ud
+🧴|Limpiador de baño|antical,wc,pato wc,viakal|ud
 ✨|Limpiacristales|limpia cristales|ud
+🧽|Bayetas|bayeta,trapos,microfibra|paquete
+🧹|Fregona|mocho,recambio fregona,escoba,recogedor|ud
 🧤|Guantes de limpieza|guantes|ud
-🧻|Papel de aluminio|papel albal,film transparente,papel de horno|rollo
+🌬️|Ambientador|ambientadores|ud
+🕯️|Velas|vela,cerillas,mechero|ud
+🐜|Insecticida|antimosquitos,matacucarachas|ud
 💡|Bombillas|bombilla|ud
-🔋|Pilas|pila,baterias|paquete
-🌬️|Ambientador|ambientadores,velas|ud
-🧴|Quitagrasas|antical,limpiador baño,wc,pato wc|ud`,
-mas: `🐶|Pienso para perro|comida de perro,pienso perro|bolsa
+🔋|Pilas|pila,baterias|paquete`,
+mas: `# Perro
+🐶|Pienso para perro|comida de perro,pienso perro|bolsa
+🥫|Comida húmeda para perro|latas perro|pack
+🦴|Premios para perro|snacks perro,huesos,chuches perro|paquete
+🛍️|Bolsas para perro|bolsas para cacas|paquete
+# Gato
 🐱|Pienso para gato|comida de gato,pienso gato|bolsa
-🥫|Comida húmeda mascota|latas perro,latas gato,sobres gato|pack
+🥫|Comida húmeda para gato|latas gato,sobres gato|pack
 🐾|Arena para gato|arena gato,arena|bolsa
-🦴|Premios mascota|snacks perro,huesos,chuches perro|paquete
-🧻|Empapadores|bolsas para cacas,bolsas perro|paquete`,
-far: `🩹|Tiritas|tirita,apositos|caja
+# Cuidado
+🧻|Empapadores||paquete
+🐾|Antiparasitario|pipeta,collar antiparasitario|ud`,
+far: `# Botiquín
+🩹|Tiritas|tirita,apositos|caja
 💊|Paracetamol|gelocatil,dolocatil|caja
 💊|Ibuprofeno|ibuprofen|caja
+💊|Antiácido|almax,omeprazol|caja
+🤧|Antigripal|frenadol,jarabe para la tos|caja
+🍬|Pastillas para la garganta|strepsils|caja
 💊|Vitaminas|multivitaminico,vitamina c,vitamina d|bote
+🩹|Vendas|gasas,esparadrapo|ud
+🧴|Pomada|voltaren,crema antiinflamatoria|ud
 🤒|Termómetro|termometro|ud
 💧|Suero fisiológico|suero,suero fisiologico,monodosis|caja
-🧴|Gel desinfectante|gel hidroalcoholico,alcohol,agua oxigenada,betadine|ud
+🧴|Gel desinfectante|gel hidroalcoholico|ud
+🧴|Alcohol|agua oxigenada,betadine|ud
+🦟|Repelente de mosquitos|after bite|ud
 😷|Mascarillas|mascarilla|caja
-👁️|Líquido de lentillas|lentillas,liquido lentillas|ud`,
+👁️|Líquido de lentillas|lentillas,liquido lentillas|ud
+🔴|Preservativos|condones|caja`,
+otr: `# Otros
+🌷|Flores|ramo de flores|ud
+🪴|Plantas|planta,tierra,macetas|ud
+🔥|Carbón|carbon,pastillas de encendido,barbacoa|bolsa
+🎁|Regalo|papel de regalo,tarjeta|ud
+🖊️|Papelería|boligrafos,cuadernos,folios,celo|ud
+📰|Prensa|periodico,revista|ud
+🧰|Ferretería|pegamento,cinta americana,tornillos|ud
+🧦|Ropa|calcetines,ropa interior|ud`,
 };
 const UNITS = [['', 'Sin unidad'], ['ud', 'ud'], ['kg', 'kg'], ['g', 'g'], ['L', 'L'], ['ml', 'ml'], ['paquete', 'paquete'], ['pack', 'pack'], ['bote', 'bote'], ['lata', 'lata'], ['botella', 'botella'], ['bolsa', 'bolsa'], ['bandeja', 'bandeja'], ['caja', 'caja'], ['docena', 'docena'], ['rollo', 'rollo']];
 const UNIT_PL = {ud:'ud', kg:'kg', g:'g', L:'L', ml:'ml', paquete:'paquetes', pack:'packs', bote:'botes', lata:'latas', botella:'botellas', bolsa:'bolsas', bandeja:'bandejas', caja:'cajas', docena:'docenas', rollo:'rollos'};
@@ -245,10 +531,12 @@ const sing = s => norm(s).split(' ').map(sing1).join(' ');
 const STOP = new Set(['de', 'del', 'la', 'el', 'los', 'las', 'para', 'con', 'en', 'y', 'un', 'una', 'unos', 'unas', 'al', 'a']);
 const CATALOG = [];
 for(const [c, txt] of Object.entries(CATALOG_TXT)){
+  let g = '';
   for(const line of txt.split('\n')){
+    if(line[0] === '#'){ g = line.slice(1).trim(); continue; }
     const [e, n, al, u] = line.split('|');
     if(!n) continue;
-    CATALOG.push({id: 'k' + CATALOG.length, n, e, c, u: u || '', al: (al || '').split(',').map(s => s.trim()).filter(Boolean), base: true});
+    CATALOG.push({id: 'k' + CATALOG.length, n, e, c, g, u: u || '', al: (al || '').split(',').map(s => s.trim()).filter(Boolean), base: true});
   }
 }
 /* claves de cada producto (nombre y sinónimos, en singular y sin acentos) */

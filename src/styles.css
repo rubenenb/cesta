@@ -742,3 +742,27 @@ button.li:hover{background:var(--bg)}
   body.full .app{max-width:1180px}
   .pg-super{max-width:860px;margin:0 auto}
 }
+
+/* pasillos, explorador y productos reales */
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.catc{position:relative;overflow:hidden;display:grid;grid-template-columns:auto 1fr;gap:0 10px;align-items:center;text-align:left;padding:12px;border-radius:18px;background:linear-gradient(140deg,color-mix(in srgb,var(--cc) 20%,var(--card)),var(--card) 75%);border:1px solid color-mix(in srgb,var(--cc) 28%,transparent);box-shadow:var(--sh);transition:transform .12s}
+.catc:active{transform:scale(.97)}
+.catc .cce{grid-row:1/3;font:26px var(--emoji);width:46px;height:46px;display:grid;place-items:center;border-radius:14px;background:color-mix(in srgb,var(--cc) 22%,var(--card))}
+.catc b{font-size:13.5px;font-weight:600;line-height:1.2;align-self:end}
+.catc small{color:var(--text2);font:500 12px var(--num);align-self:start}
+.tile .te img{display:block;width:52px;height:52px;object-fit:contain;border-radius:10px;background:#fff;filter:none}
+.tile.in .te img{opacity:.6}
+.tiles.small .te img{width:34px;height:34px}
+.srow .se img{display:block;width:40px;height:40px;object-fit:contain;border-radius:9px;background:#fff}
+.tile.sel{background:color-mix(in srgb,var(--ok) 13%,var(--card))!important;border-color:var(--ok)!important}
+.tile.sel::after{content:'✓';position:absolute;top:6px;right:6px;width:20px;height:20px;border-radius:50%;background:var(--ok);color:#fff;font:700 12px/20px var(--sans);text-align:center}
+.off-b{display:block;width:100%;margin-top:10px;padding:12px;border-radius:14px;border:1.5px dashed color-mix(in srgb,var(--amber) 70%,transparent);background:color-mix(in srgb,var(--amber) 8%,var(--card));font-weight:600;font-size:14px;text-align:center}
+.off-b:disabled{opacity:.5}
+.off-res{margin-top:10px}
+.off-res .ai-load{padding:18px 0}
+.br-sh{max-width:900px!important;height:92vh}
+.br-sh .sh-b{flex:1;padding-top:0}
+.br-top{position:sticky;top:0;z-index:2;background:var(--bg);padding:4px 0 8px;margin-bottom:6px}
+.br-top .addq{height:46px;box-shadow:none;margin-bottom:8px}
+.br-sh .sub-h{margin:16px 2px 8px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;font-size:12px}
+#br-n b{font:500 16px var(--num);color:var(--text)}

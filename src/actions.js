@@ -100,14 +100,14 @@ Object.assign(ACT, {
     aiClassifyLater();
   },
   'add-pick': el => {
-    const q = $('#add-q'), o = {n: el.dataset.n, e: el.dataset.e, c: el.dataset.c};
+    const q = $('#add-q'), o = {n: el.dataset.n, e: el.dataset.e, c: el.dataset.c, img: el.dataset.img, keepName: !!el.dataset.img};
     if(el.dataset.q) o.q = +el.dataset.q; if(el.dataset.u) o.u = el.dataset.u;
     const r = addParsed([o], UI.page === 'super' ? 'super' : '');
     if(q) q.value = ''; addSuggest('');
     commit({fast: true}); toast(addMsg(r), r.added ? () => { S.items = S.items.filter(i => i !== r.last); } : null);
   },
   'p-add': el => {
-    const r = addParsed([{n: el.dataset.n, e: el.dataset.e, c: el.dataset.c}]);
+    const r = addParsed([{n: el.dataset.n, e: el.dataset.e, c: el.dataset.c, img: el.dataset.img, keepName: !!el.dataset.img}]);
     buzz(); commit({fast: true});
     toast(r.dup ? `${esc(el.dataset.e)} ${esc(el.dataset.n)} ya está en la lista` : addMsg(r), r.added ? () => { S.items = S.items.filter(i => i !== r.last); } : null, 2600);
   },

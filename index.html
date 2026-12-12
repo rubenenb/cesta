@@ -760,6 +760,30 @@ button.li:hover{background:var(--bg)}
   .pg-super{max-width:860px;margin:0 auto}
 }
 
+/* pasillos, explorador y productos reales */
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.catc{position:relative;overflow:hidden;display:grid;grid-template-columns:auto 1fr;gap:0 10px;align-items:center;text-align:left;padding:12px;border-radius:18px;background:linear-gradient(140deg,color-mix(in srgb,var(--cc) 20%,var(--card)),var(--card) 75%);border:1px solid color-mix(in srgb,var(--cc) 28%,transparent);box-shadow:var(--sh);transition:transform .12s}
+.catc:active{transform:scale(.97)}
+.catc .cce{grid-row:1/3;font:26px var(--emoji);width:46px;height:46px;display:grid;place-items:center;border-radius:14px;background:color-mix(in srgb,var(--cc) 22%,var(--card))}
+.catc b{font-size:13.5px;font-weight:600;line-height:1.2;align-self:end}
+.catc small{color:var(--text2);font:500 12px var(--num);align-self:start}
+.tile .te img{display:block;width:52px;height:52px;object-fit:contain;border-radius:10px;background:#fff;filter:none}
+.tile.in .te img{opacity:.6}
+.tiles.small .te img{width:34px;height:34px}
+.srow .se img{display:block;width:40px;height:40px;object-fit:contain;border-radius:9px;background:#fff}
+.tile.sel{background:color-mix(in srgb,var(--ok) 13%,var(--card))!important;border-color:var(--ok)!important}
+.tile.sel::after{content:'✓';position:absolute;top:6px;right:6px;width:20px;height:20px;border-radius:50%;background:var(--ok);color:#fff;font:700 12px/20px var(--sans);text-align:center}
+.off-b{display:block;width:100%;margin-top:10px;padding:12px;border-radius:14px;border:1.5px dashed color-mix(in srgb,var(--amber) 70%,transparent);background:color-mix(in srgb,var(--amber) 8%,var(--card));font-weight:600;font-size:14px;text-align:center}
+.off-b:disabled{opacity:.5}
+.off-res{margin-top:10px}
+.off-res .ai-load{padding:18px 0}
+.br-sh{max-width:900px!important;height:92vh}
+.br-sh .sh-b{flex:1;padding-top:0}
+.br-top{position:sticky;top:0;z-index:2;background:var(--bg);padding:4px 0 8px;margin-bottom:6px}
+.br-top .addq{height:46px;box-shadow:none;margin-bottom:8px}
+.br-sh .sub-h{margin:16px 2px 8px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;font-size:12px}
+#br-n b{font:500 16px var(--num);color:var(--text)}
+
 </style>
 </head>
 <body>
@@ -782,7 +806,9 @@ const CATS = [
   {id:'dul', n:'Desayuno, dulces y snacks', e:'🍪', col:'#c75b8e'},
   {id:'beb', n:'Bebidas', e:'🥤', col:'#159a9a'},
   {id:'con', n:'Congelados', e:'🧊', col:'#3aa7d4'},
+  {id:'pre', n:'Platos preparados', e:'🍱', col:'#e07b39'},
   {id:'hig', n:'Higiene y cuidado', e:'🧴', col:'#8a69d4'},
+  {id:'bbe', n:'Bebé', e:'🍼', col:'#e58fb1'},
   {id:'lim', n:'Limpieza y hogar', e:'🧽', col:'#3c9d8f'},
   {id:'mas', n:'Mascotas', e:'🐾', col:'#9a7b5a'},
   {id:'far', n:'Farmacia', e:'💊', col:'#d9667a'},
@@ -793,214 +819,498 @@ const CAT_IDS = CATS.map(c => c.id);
 const catOf = id => CAT_MAP[id] || CAT_MAP.otr;
 
 const CATALOG_TXT = {
-fru: `🍌|Plátanos|platano,banana,bananas|ud
-🍎|Manzanas|manzana|kg
-🍐|Peras|pera|kg
-🍊|Naranjas|naranja|kg
-🍊|Mandarinas|mandarina|kg
-🍋|Limones|limon,lima,limas|ud
+fru: `# Fruta
+🍌|Plátanos|platano,banana,bananas,cambur,cambures|kg
+🍎|Manzanas|manzana,manzana golden,manzana fuji|kg
+🍐|Peras|pera,pera conferencia|kg
+🍊|Naranjas|naranja,naranjas de zumo|kg
+🍊|Mandarinas|mandarina,clementinas|kg
+🍋|Limones|limon|ud
+🍈|Limas|lima|ud
 🍇|Uvas|uva|kg
 🍓|Fresas|fresa,fresones|bandeja
-🫐|Arándanos|arandano,frutos rojos|bandeja
-🍉|Sandía|sandia|ud
+🫐|Arándanos|arandano|bandeja
+🍒|Frambuesas|frambuesa,moras,frutos rojos|bandeja
+🍉|Sandía|sandia,patilla|ud
 🍈|Melón|melon|ud
 🍍|Piña|pina|ud
 🥝|Kiwis|kiwi|ud
-🍑|Melocotones|melocoton,nectarina,nectarinas|kg
+🍑|Melocotones|melocoton,durazno,duraznos|kg
+🍑|Nectarinas|nectarina,paraguayos,paraguayo|kg
+🍑|Albaricoques|albaricoque|kg
+🟣|Ciruelas|ciruela|kg
 🥭|Mango|mangos|ud
-🍒|Cerezas|cereza|kg
+🍒|Cerezas|cereza,picotas|kg
 🥑|Aguacates|aguacate,palta|ud
-🍅|Tomates|tomate,tomates cherry,cherry|kg
+🥥|Coco|cocos|ud
+🍈|Papaya|lechosa|ud
+🟤|Higos|higo,brevas|bandeja
+🍎|Granada|granadas|ud
+🟠|Caquis|caqui,persimon|kg
+🟡|Maracuyá|parchita,fruta de la pasion|ud
+🍊|Pomelo|pomelos,toronja|ud
+🍌|Plátano macho|platano verde,platano maduro,platano para freir,topocho|ud
+# Verdura
+🍅|Tomates|tomate,tomate de ensalada,tomate pera,tomate rama|kg
+🍅|Tomates cherry|cherry,cherrys|bandeja
 🥔|Patatas|patata,papas,papa|kg
-🧅|Cebollas|cebolla,cebolleta|kg
+🧅|Cebollas|cebolla|kg
+🧅|Cebolla morada|cebolla roja|ud
+🧅|Cebolletas|cebolleta,cebollin,cebollino|ud
 🧄|Ajos|ajo,cabeza de ajo|ud
 🥕|Zanahorias|zanahoria|kg
 🥦|Brócoli|brocoli,brocolis|ud
-🥬|Lechuga|lechugas,lechuga iceberg,cogollos|ud
+🥦|Coliflor|coliflores|ud
+🥬|Lechuga|lechugas,lechuga iceberg,lechuga romana|ud
+🥬|Cogollos|cogollo|paquete
 🥗|Ensalada en bolsa|canonigos,rucula,mezclum,ensalada|bolsa
 🥒|Pepino|pepinos|ud
 🥒|Calabacín|calabacin,calabacines|ud
-🫑|Pimientos|pimiento,pimiento rojo,pimiento verde|ud
+🫑|Pimientos|pimiento,pimiento rojo,pimiento verde,pimenton fresco|ud
+🌶️|Pimientos de Padrón|pimientos del padron|bolsa
+🌶️|Guindillas|guindilla,chile,chiles,aji,aji dulce,jalapeños|ud
 🍆|Berenjena|berenjenas|ud
-🌽|Maíz|maiz,mazorca|ud
-🍄|Champiñones|champinon,champiñon,setas|bandeja
+🌽|Maíz|maiz,mazorca,mazorcas,jojoto|ud
+🍄|Champiñones|champinon,champiñon|bandeja
+🍄|Setas|seta,shiitake,portobello|bandeja
 🥬|Espinacas|espinaca|bolsa
-🫛|Judías verdes|judias verdes,judia verde|kg
-🍠|Boniato|boniatos,batata|kg
-🎃|Calabaza|calabazas|ud
-🌿|Perejil|cilantro,hierbas frescas,albahaca|ud
-🥬|Puerros|puerro|ud
+🥬|Acelgas|acelga|ud
+🥬|Repollo|col,lombarda|ud
+🥬|Kale|col rizada|bolsa
+🫛|Judías verdes|judias verdes,judia verde,vainitas|kg
+🫛|Guisantes frescos||kg
+🍠|Boniato|boniatos,batata,camote|kg
+🎃|Calabaza|calabazas,auyama|ud
+🥬|Puerros|puerro,ajoporro|ud
+🥬|Apio|apio españa,celeri|ud
+🌱|Espárragos|esparrago,esparragos trigueros|ud
+🌱|Alcachofas|alcachofa|kg
+🟣|Remolacha|remolachas|ud
+⚪|Nabos|nabo,rabanos,rabanitos|ud
+🥔|Yuca|mandioca|kg
 🫚|Jengibre|jengibre fresco|ud
-🍌|Plátano macho|platano verde,platano para freir|ud`,
-pan: `🥖|Pan|barra de pan,barra,baguette,pan del dia|ud
-🍞|Pan de molde|pan bimbo,pan de sandwich,pan integral|paquete
-🥐|Croissants|croissant,cruasanes,cruasan|paquete
-🫓|Tortillas de trigo|wraps,wrap,fajitas|paquete
+# Hierbas frescas
+🌿|Perejil||ud
+🌿|Cilantro||ud
+🌿|Albahaca||ud
+🌿|Hierbabuena|menta|ud
+🌿|Romero|tomillo,eneldo|ud
+🌱|Brotes|germinados,brotes de soja|bandeja`,
+pan: `# Pan
+🥖|Pan|barra de pan,barra,baguette,pan del dia,canilla|ud
+🍞|Pan de molde|pan bimbo,pan de sandwich|paquete
+🍞|Pan integral|pan de centeno,pan de semillas|ud
+🥯|Pan de pueblo|hogaza,pan gallego,chapata|ud
 🍔|Pan de hamburguesa|panes de hamburguesa|paquete
 🌭|Pan de perrito|pan de hot dog|paquete
-🥨|Picos de pan|picos,colines,regañas|paquete`,
-car: `🍗|Pechuga de pollo|pechugas de pollo,filetes de pollo,pechuga,pollo|kg
-🍗|Muslos de pollo|contramuslos,muslos,alitas,alas de pollo|kg
+🫓|Pan de pita|pita,pan arabe|paquete
+🫓|Tortillas de trigo|wraps,wrap,fajitas|paquete
+🌮|Tortillas de maíz|tortillas para tacos|paquete
+🍞|Pan tostado|biscotes,tostadas|paquete
+🥨|Picos de pan|picos,colines,regañas|paquete
+🥯|Bagels|bagel|paquete
+# Bollería
+🥐|Croissants|croissant,cruasanes,cruasan|paquete
+🍩|Donuts|donut,donas,rosquillas|paquete
+🧁|Magdalenas|magdalena,muffins,bolleria|paquete
+🥐|Napolitanas|napolitana,caracolas,palmeras|paquete
+🍰|Bizcocho|bizcochos,sobaos,ensaimadas|ud
+🥧|Empanada|empanada gallega|ud
+🍰|Tarta|tartas,pastel,torta|ud`,
+car: `# Pollo y pavo
+🍗|Pechuga de pollo|pechugas de pollo,filetes de pollo,pechuga,pollo|kg
+🍗|Muslos de pollo|contramuslos,muslos|kg
+🍗|Alitas de pollo|alitas,alas de pollo|kg
 🐔|Pollo entero|pollo asado,pollo de corral|ud
+🍗|Pollo troceado|pollo en trozos,jamoncitos|kg
+🦃|Filetes de pavo|pavo|kg
+🍔|Hamburguesas de pollo|burger de pollo|paquete
+# Ternera
 🥩|Filetes de ternera|ternera,filete,filetes,bistec|kg
+🥩|Entrecot|chuleton,solomillo de ternera,lomo de res|kg
 🥩|Carne picada|carne molida,picada|kg
+🥩|Carne para guisar|ragout,carne de guiso,morcillo,aguja|kg
+🍔|Hamburguesas|hamburguesa,burger meat|paquete
+🥩|Falda para mechar|carne mechada,falda|kg
+🥩|Albóndigas|albondiga|bandeja
+# Cerdo
 🍖|Lomo de cerdo|lomo,cinta de lomo,cerdo|kg
 🍖|Chuletas|chuleta,chuletas de cerdo|kg
 🍖|Costillas|costilla,costillas de cerdo|kg
-🥓|Bacon|beicon,panceta|paquete
+🍖|Solomillo de cerdo|solomillo|kg
+🥓|Bacon|beicon,panceta,tocineta|paquete
+🥩|Secreto ibérico|secreto,presa,pluma|kg
 🌭|Salchichas|salchicha,frankfurt|paquete
-🍔|Hamburguesas|hamburguesa,burger meat|paquete
-🦃|Filetes de pavo|pavo|kg
-🐑|Cordero|chuletas de cordero|kg
-🍢|Pinchos morunos|pinchos|bandeja`,
-pes: `🐟|Merluza|merluzas,lomos de merluza|kg
+🌭|Salchichas frescas|longaniza,butifarra,chistorra|bandeja
+🍖|Codillo|lacon|ud
+🥓|Torreznos|chicharron,chicharrones|bandeja
+# Otras carnes
+🐑|Cordero|chuletas de cordero,paletilla|kg
+🐇|Conejo||ud
+🍢|Pinchos morunos|pinchos,brochetas|bandeja
+🍖|Hígado|higado,casqueria,callos|kg`,
+pes: `# Pescado
+🐟|Merluza|merluzas,lomos de merluza|kg
 🍣|Salmón|salmon,lomos de salmon|kg
 🐟|Bacalao|bacalao fresco,bacalao desalado|kg
 🐟|Dorada|doradas|ud
 🐟|Lubina|lubinas|ud
-🍤|Gambas|langostinos,gamba,camarones|kg
-🦑|Calamares|calamar,chipirones,sepia|kg
+🐟|Atún fresco|atun rojo,bonito fresco|kg
+🐟|Lenguado|gallo,gallos|kg
+🐟|Rape|rodaballo|kg
+🐟|Trucha|truchas|ud
+🐟|Sardinas|sardina|kg
+🐟|Boquerones|boqueron,anchoas frescas|kg
+🐟|Caballa|jurel|kg
+🐟|Pez espada|emperador|kg
+🍣|Salmón ahumado|ahumados|paquete
+🍥|Surimi|palitos de cangrejo,gulas|paquete
+# Marisco
+🍤|Gambas|gamba,camarones|kg
+🍤|Langostinos|langostino|kg
+🦑|Calamares|calamar,chipirones|kg
+🦑|Sepia|choco,chocos|kg
 🐙|Pulpo|pulpo cocido|kg
-🦪|Mejillones|mejillon,almejas|kg
-🐟|Sardinas|boquerones,sardina|kg`,
-cha: `🍖|Jamón serrano|jamon,jamon serrano,jamon iberico|paquete
+🦪|Mejillones|mejillon|kg
+🦪|Almejas|almeja,berberechos,navajas|kg
+🦀|Marisco|necoras,centollo,buey de mar,cigalas|kg`,
+cha: `# Embutido
+🍖|Jamón serrano|jamon,jamon iberico|paquete
 🥓|Jamón cocido|jamon york,jamon dulce,york|paquete
 🦃|Pechuga de pavo|pavo en lonchas,fiambre de pavo|paquete
 🌭|Chorizo|chorizos|paquete
 🍕|Salchichón|salchichon,fuet,embutido|paquete
+🥓|Lomo embuchado|caña de lomo|paquete
+🥓|Mortadela|chopped|paquete
+🌭|Morcilla|morcillas|ud
+🥩|Cecina||paquete
+🫙|Paté|pate,sobrasada|ud
+🥓|Taquitos de jamón|taquitos,taquitos de bacon,bacon en tiras|paquete
+# Quesos
 🧀|Queso en lonchas|queso de sandwich,lonchas de queso|paquete
 🧀|Queso rallado|queso para pizza,rallado|bolsa
 🧀|Queso fresco|queso burgos,requeson|ud
 🧀|Mozzarella|mozarella,burrata|ud
 🧀|Queso curado|queso manchego,queso semicurado,queso|ud
+🧀|Queso tierno|queso de tetilla,queso gallego|ud
+🧀|Queso de cabra|rulo de cabra|ud
+🧀|Queso azul|roquefort,gorgonzola,cabrales|ud
+🧀|Parmesano|grana padano|ud
+🧀|Queso feta|feta|ud
+🧀|Queso llanero|queso blanco,queso latino,queso de mano,queso para arepas|ud
+🧀|Quesitos|babybel|paquete
+# Frescos preparados
 🫙|Hummus|humus|ud
-🥟|Masa de empanada|hojaldre,masa de pizza,masa quebrada|ud`,
-lac: `🥛|Leche|leche entera,leche semidesnatada,leche desnatada,brick de leche|L
+🥑|Guacamole||ud
+🥟|Masa de empanada|hojaldre,masa de pizza,masa quebrada|ud
+🍝|Pasta fresca|raviolis,tortellini,ñoquis|paquete`,
+lac: `# Leche y bebidas vegetales
+🥛|Leche|leche entera,leche semidesnatada,leche desnatada,brick de leche|L
 🥛|Leche sin lactosa|leche deslactosada|L
-🌾|Bebida de avena|leche de avena,bebida vegetal,leche de almendras,bebida de soja|L
+🌾|Bebida de avena|leche de avena|L
+🥛|Bebida de almendras|leche de almendras|L
+🥛|Bebida de soja|leche de soja,bebida vegetal|L
+🥥|Leche de coco||lata
+🥛|Leche condensada|leche evaporada|bote
+🥛|Leche en polvo||bote
+# Huevos y mantequilla
 🥚|Huevos|huevo,docena de huevos|docena
-🧈|Mantequilla|margarina|ud
+🧈|Mantequilla||ud
+🧈|Margarina||ud
+# Yogures y postres
 🥣|Yogures|yogur,yogurt,yogures naturales|pack
-🥣|Yogur griego|griego,yogur proteico,skyr|pack
-🍮|Natillas|flan,flanes,postres|pack
-🥛|Nata para cocinar|nata,nata liquida,crema de leche|ud
+🥣|Yogur griego|griego|pack
+🥣|Yogur proteico|skyr,yogur de proteinas|pack
+🥤|Yogur líquido|actimel,yogur bebible|pack
 🥛|Kéfir|kefir|ud
-🧀|Queso crema|philadelphia,queso untar|ud`,
-des: `🍝|Pasta|espaguetis,macarrones,tallarines,spaghetti,penne,fusilli|paquete
-🍚|Arroz|arroz blanco,arroz basmati,arroz bomba|kg
+🍮|Natillas||pack
+🍮|Flan|flanes|pack
+🍮|Arroz con leche|cuajada|pack
+🧀|Queso batido|queso cottage,requeson batido|ud
+# Nata y untables
+🥛|Nata para cocinar|nata,nata liquida,crema de leche|ud
+🍦|Nata montada|nata para montar|ud
+🧀|Queso crema|philadelphia,queso untar,queso de untar|ud`,
+des: `# Pasta, arroz y legumbres
+🍝|Pasta|macarrones,penne,fusilli,pasta corta|paquete
+🍝|Espaguetis|spaghetti,tallarines|paquete
+🍜|Fideos|fideo,fideos de sopa|paquete
+🍜|Noodles|ramen,fideos chinos,fideos de arroz|paquete
+🍝|Placas de lasaña|lasaña,canelones|paquete
+🍚|Arroz|arroz blanco,arroz largo|kg
+🍚|Arroz basmati|arroz jazmin,arroz integral|kg
+🍚|Arroz redondo|arroz bomba,arroz para paella|kg
+🥣|Cuscús|cuscus,quinoa,bulgur|paquete
 🫘|Garbanzos|garbanzo|bote
 🫘|Lentejas|lenteja|bote
-🫘|Alubias|judias,frijoles,caraotas,caraotas negras|bote
+🫘|Alubias|judias,judias blancas,frijoles,fabes|bote
+🫘|Caraotas negras|frijoles negros,caraotas,alubias negras|paquete
+🥫|Legumbres cocidas|legumbres|bote
+# Harinas y repostería
 🫓|Harina de maíz|harina pan,harina para arepas,harina precocida|kg
-🌾|Harina de trigo|harina,harina de reposteria|kg
+🌾|Harina de trigo|harina,harina de reposteria,harina de fuerza|kg
+🌽|Maicena|fecula de maiz|caja
+🍞|Pan rallado|pan molido,rebozado|paquete
+🧁|Levadura|levadura quimica,impulsor,levadura fresca|ud
+🍬|Azúcar|azucar,azucar moreno|kg
+🍬|Azúcar glas|azucar glass|paquete
+🍯|Edulcorante|stevia,sacarina|ud
+🍫|Chocolate para postres|chocolate de cobertura,pepitas de chocolate|ud
+🍮|Gelatina|preparado de flan|caja
+🌿|Vainilla|esencia de vainilla|ud
+🟤|Papelón|panela|ud
+# Aceites y condimentos
 🫒|Aceite de oliva|aceite,aove,aceite de oliva virgen|L
-🌻|Aceite de girasol|aceite de girasol|L
+🌻|Aceite de girasol||L
 🧂|Sal|sal fina,sal gorda|ud
-🍬|Azúcar|azucar,edulcorante,stevia|kg
-🥫|Tomate frito|tomate frito,salsa de tomate|bote
+🍶|Vinagre|vinagre de jerez,vinagre de vino,vinagre de manzana|ud
+🍶|Vinagre balsámico|modena|ud
+🌶️|Especias|comino,curry,canela,curcuma,nuez moscada|ud
+🌶️|Pimentón|pimenton dulce,pimenton picante|ud
+🌿|Orégano|oregano|ud
+⚫|Pimienta|pimienta negra|ud
+🍃|Laurel||ud
+🧄|Ajo en polvo|cebolla en polvo,adobo|ud
+🥣|Caldo|caldo de pollo,caldo de verduras,caldo de carne|L
+🧊|Pastillas de caldo|avecrem,cubitos de caldo|caja
+# Salsas
+🥫|Tomate frito|salsa de tomate|bote
 🥫|Tomate triturado|tomate natural,tomate en lata|lata
-🐟|Atún en lata|atun,atun en aceite,bonito|pack
-🌽|Maíz dulce|maiz dulce,maiz en lata|lata
-🫒|Aceitunas|aceituna,olivas|bote
-🥣|Caldo|caldo de pollo,caldo de verduras,pastillas de caldo,avecrem|ud
-🌶️|Especias|oregano,pimenton,comino,pimienta,curry,canela|ud
-🍶|Vinagre|vinagre de jerez,vinagre de vino|ud
+🍅|Tomate concentrado|pasta de tomate|lata
 🫙|Mayonesa|mayo,alioli|bote
 🍅|Kétchup|ketchup,catsup|bote
 🌭|Mostaza|mostaza dijon|bote
-🍜|Fideos|fideo,fideos de sopa,noodles|paquete
-🍞|Pan rallado|pan molido,rebozado|paquete
-🍫|Levadura|levadura quimica,impulsor|ud
-🍝|Salsa para pasta|salsa boloñesa,pesto,salsa carbonara|bote
-🥫|Legumbres cocidas|legumbres|bote
-🍖|Conservas|conserva,mejillones en lata,berberechos,sardinas en lata|lata
-🧂|Sésamo|semillas,chia,semillas de chia|ud
-🍲|Sopa de sobre|sopa|ud`,
-dul: `☕|Café|cafe,cafe molido,capsulas de cafe,cafe soluble,nespresso|paquete
-🍵|Té e infusiones|te,infusion,manzanilla,poleo|caja
-🥣|Cereales|cereal,muesli,granola,corn flakes|caja
+🍝|Salsa para pasta|boloñesa,pesto,carbonara|bote
+🥢|Salsa de soja|soja,teriyaki|ud
+🌶️|Salsa picante|tabasco,sriracha|ud
+🍖|Salsa barbacoa|bbq|ud
+🥗|Salsa para ensalada|salsa cesar,salsa de yogur|ud
+🧄|Salsa de ajo|salsa rosa,guasacaca|ud
+# Conservas
+🐟|Atún en lata|atun,atun en aceite,bonito|pack
+🐟|Sardinas en lata|sardinillas,caballa en lata|lata
+🦪|Mejillones en lata|berberechos en lata,conservas|lata
+🐟|Anchoas|anchoa|lata
+🌽|Maíz dulce|maiz dulce,maiz en lata|lata
+🫒|Aceitunas|aceituna,olivas|bote
+🥒|Pepinillos|encurtidos,alcaparras|bote
+🫑|Pimientos del piquillo|pimientos asados,piquillos|bote
+🌱|Espárragos en conserva|esparragos blancos|bote
+🍄|Champiñones en lata||lata
+🫛|Guisantes en lata||lata
+🍑|Fruta en almíbar|melocoton en almibar,piña en almibar|lata
+# Otros
+🍲|Sopa de sobre|sopa,crema de sobre|ud
+🥔|Puré de patatas|pure|caja
+🌰|Semillas|sesamo,chia,lino|ud`,
+dul: `# Desayuno
+☕|Café|cafe,cafe molido,cafe en grano|paquete
+☕|Cápsulas de café|capsulas,nespresso,dolce gusto|caja
+☕|Café soluble|nescafe,descafeinado|bote
+🍵|Té|te,te verde,te negro|caja
+🍵|Infusiones|infusion,manzanilla,poleo,tila|caja
+🥣|Cereales|cereal,corn flakes|caja
+🥣|Muesli|granola|paquete
 🌾|Copos de avena|avena,porridge|paquete
-🍪|Galletas|galleta,galletas maria,cookies|paquete
-🍫|Chocolate|tableta de chocolate,chocolate negro,bombones|ud
 🍫|Cacao en polvo|cola cao,colacao,nesquik,cacao|bote
 🍯|Miel|miel de flores|bote
 🍓|Mermelada|confitura|bote
-🧁|Magdalenas|bolleria,bizcocho,donuts,dulces|paquete
-🥔|Patatas fritas|patatas de bolsa,chips,snacks|bolsa
-🍿|Palomitas|palomitas de microondas|paquete
-🥜|Frutos secos|almendras,nueces,cacahuetes,anacardos,pistachos|bolsa
-🥜|Crema de cacahuete|mantequilla de cacahuete|bote
-🍬|Golosinas|gominolas,caramelos,chuches,chicles|bolsa
-🍘|Tortitas de arroz|tortitas,tortitas de maiz|paquete
-🧇|Tortitas para sartén|crepes,gofres,pancakes|paquete
-🍫|Barritas|barritas de cereales,barritas energeticas,barritas proteicas|pack`,
-beb: `💧|Agua|agua mineral,garrafa de agua,botellas de agua|pack
-🥤|Refrescos|refresco,cola,coca cola,fanta,aquarius,tonica,gaseosa|pack
-🧃|Zumo|zumo de naranja,zumos,nectar|L
-🍺|Cerveza|cervezas,birra,latas de cerveza|pack
-🍷|Vino|vino tinto,vino blanco,vinos,albariño,rioja|botella
-🍾|Cava|champan,espumoso,sidra|botella
+🍫|Crema de cacao|nutella,nocilla|bote
+🥜|Crema de cacahuete|mantequilla de cacahuete,mantequilla de mani|bote
+🧇|Tortitas|crepes,gofres,pancakes,panquecas|paquete
+🍯|Sirope|sirope de arce,dulce de leche,arequipe|bote
+# Dulces
+🍪|Galletas|galleta,galletas maria,cookies|paquete
+🍫|Chocolate|tableta de chocolate,chocolate negro,chocolate con leche|ud
+🍬|Bombones|bombon|caja
+🍬|Golosinas|gominolas,caramelos,chuches|bolsa
+🍬|Chicles|chicle|paquete
+🍫|Barritas|barritas de cereales,barritas energeticas,barritas proteicas|pack
+🍰|Turrón|turron,polvorones,mazapan|ud
+# Snacks
+🥔|Patatas fritas|patatas de bolsa,chips|bolsa
+🌽|Nachos|doritos,tortilla chips|bolsa
+🍿|Palomitas|palomitas de microondas,cotufas|paquete
+🥜|Frutos secos|almendras,nueces,anacardos,pistachos,avellanas|bolsa
+🥜|Cacahuetes|cacahuete,mani|bolsa
+🌻|Pipas|quicos,kikos|bolsa
+🍘|Tortitas de arroz|tortitas de maiz|paquete
+🍪|Galletas saladas|crackers|paquete
+🥨|Snacks|gusanitos,cortezas,aperitivos|bolsa
+🍇|Pasas|datiles,orejones,fruta deshidratada|bolsa`,
+beb: `# Agua y refrescos
+💧|Agua|agua mineral,garrafa de agua,botellas de agua|pack
+🫧|Agua con gas|soda,sifon|botella
+🥤|Refrescos|refresco,gaseosa|pack
+🥤|Cola|coca cola,cocacola,pepsi|pack
+🍊|Refresco de naranja|fanta,kas|pack
+🍋|Refresco de limón|sprite,seven up|pack
+🥤|Tónica|tonica|pack
+🧊|Té frío|nestea,te helado|botella
 🥤|Bebida isotónica|isotonica,aquarius,powerade,gatorade|botella
 ⚡|Bebida energética|red bull,monster,energetica|lata
-🥃|Licores|ron,ginebra,whisky,vodka,licor|botella
-🥛|Batidos|batido,batido de chocolate|pack`,
-con: `🍕|Pizza|pizzas,pizza congelada|ud
+🧉|Malta|maltin|pack
+# Zumos y batidos
+🧃|Zumo|zumo de naranja,zumos,nectar,jugo|L
+🍅|Gazpacho|salmorejo|L
+🥛|Batidos|batido,batido de chocolate|pack
+🥛|Horchata||L
+# Cerveza, vino y licores
+🍺|Cerveza|cervezas,birra,latas de cerveza|pack
+🍺|Cerveza sin alcohol|cerveza 0,0,cerveza sin|pack
+🍷|Vino|vino tinto,vinos,rioja,ribera|botella
+🥂|Vino blanco|albariño,verdejo,rosado|botella
+🍾|Cava|champan,espumoso|botella
+🍏|Sidra||botella
+🍹|Vermut|tinto de verano,sangria|botella
+🥃|Ron||botella
+🥃|Whisky||botella
+🍸|Ginebra|vodka|botella
+🥃|Licores|licor,tequila,orujo|botella`,
+con: `# Congelados
+🍕|Pizza|pizzas,pizza congelada|ud
 🧊|Hielo|bolsa de hielo,cubitos|bolsa
-🍦|Helado|helados,polos,tarrina|ud
-🥦|Verduras congeladas|menestra,salteado de verduras,guisantes|bolsa
+🍦|Helado|helados,tarrina de helado|ud
+🍦|Polos|polo,helados de hielo|caja
+🥦|Verduras congeladas|menestra,salteado de verduras|bolsa
+🫛|Guisantes congelados|guisantes|bolsa
+🥬|Espinacas congeladas||bolsa
 🍟|Patatas congeladas|patatas fritas congeladas,patatas para freir|bolsa
-🐟|Pescado congelado|merluza congelada,varitas de pescado,palitos de pescado|bolsa
+🐟|Pescado congelado|merluza congelada|bolsa
+🐟|Varitas de pescado|palitos de pescado|caja
 🍗|Nuggets|nuggets de pollo,empanados,san jacobos|bolsa
-🥟|Croquetas|croqueta,empanadillas|bolsa
-🍤|Marisco congelado|gambas congeladas,langostinos congelados|bolsa`,
-hig: `🧻|Papel higiénico|papel de baño,rollos de papel|paquete
+🥟|Croquetas|croqueta|bolsa
+🥟|Empanadillas|empanadilla|bolsa
+🍤|Gambas congeladas|langostinos congelados,marisco congelado|bolsa
+🦑|Anillas de calamar|calamares a la romana|bolsa
+🍔|Hamburguesas congeladas||caja
+🍝|Lasaña congelada|canelones congelados|ud
+🥟|Gyozas|dumplings,rollitos de primavera|bolsa
+🧀|Tequeños|deditos de queso|caja
+🍓|Fruta congelada|frutos rojos congelados|bolsa
+🍚|Arroz congelado|salteado de arroz,paella congelada|bolsa
+🥖|Pan congelado||bolsa
+🍰|Tarta helada|tarta congelada|ud`,
+pre: `# Listo para comer
+🍳|Tortilla de patatas|tortilla española|ud
+🥗|Ensaladilla|ensaladilla rusa|ud
+🍱|Platos preparados|plato preparado,comida preparada|ud
+🥪|Sándwiches|sandwich,bocadillo,bocadillos|ud
+🍣|Sushi||bandeja
+🥗|Ensalada preparada|ensalada cesar,ensalada de pasta|ud
+🍲|Cremas y sopas|crema de verduras,crema de calabaza,sopa preparada|ud
+🍛|Arroz preparado|vasitos de arroz|pack
+🥟|Empanadas rellenas|empanadas argentinas|ud
+🍕|Pizza fresca||ud
+🧆|Proteína vegetal|falafel,hamburguesa vegetal,tofu,seitan|ud`,
+hig: `# Baño
+🧻|Papel higiénico|papel de baño,rollos de papel|paquete
+🧼|Gel de ducha|gel,gel de baño|ud
 🧴|Champú|champu,shampoo|ud
 🧴|Acondicionador|suavizante de pelo,mascarilla de pelo|ud
-🧼|Gel de ducha|gel,gel de baño|ud
-🧼|Jabón de manos|jabon,jabon liquido|ud
+🧼|Jabón de manos|jabon,jabon liquido,pastilla de jabon|ud
+🧴|Desodorante|desodorantes|ud
 🪥|Pasta de dientes|dentifrico,colgate,pasta dental|ud
 🪥|Cepillo de dientes|cepillos de dientes,recambios cepillo|ud
-🧴|Desodorante|desodorantes|ud
-🪒|Cuchillas de afeitar|cuchillas,maquinillas,espuma de afeitar|paquete
-🧴|Crema hidratante|crema,crema corporal,crema de manos|ud
+🧴|Enjuague bucal|colutorio,listerine|ud
+🦷|Hilo dental|seda dental|ud
+# Cuidado personal
+🪒|Cuchillas de afeitar|cuchillas,maquinillas|paquete
+🧴|Espuma de afeitar|gel de afeitar|ud
+🧴|Crema hidratante|crema,crema corporal,body milk|ud
+🧴|Crema de manos||ud
+🧴|Crema facial|serum,contorno de ojos|ud
 ☀️|Protector solar|crema solar,protector|ud
-🌸|Compresas y tampones|compresas,tampones,salvaslips|paquete
+💄|Maquillaje|rimel,pintalabios|ud
+🧴|Desmaquillante|agua micelar,discos desmaquillantes|ud
+💅|Quitaesmalte|esmalte,acetona|ud
+🧴|Gomina|laca,espuma de pelo,cera de pelo|ud
+🎨|Tinte|tinte de pelo|ud
+🌸|Compresas|compresa,salvaslips|paquete
+🌸|Tampones|tampon,copa menstrual|caja
 🤧|Pañuelos|clinex,kleenex,pañuelos de papel|paquete
-🧻|Toallitas|toallitas humedas,toallitas desmaquillantes|paquete
-🦻|Bastoncillos|algodon,discos desmaquillantes|paquete
-🧴|Enjuague bucal|colutorio,listerine,seda dental|ud`,
-lim: `🧺|Detergente|detergente ropa,jabon de ropa,capsulas lavadora|ud
+🧻|Toallitas|toallitas humedas|paquete
+🦻|Bastoncillos|algodon|paquete
+🌺|Colonia|perfume|ud
+🎀|Gomas de pelo|peine,cepillo de pelo,horquillas|ud`,
+bbe: `# Bebé
+🍼|Pañales|pañal|paquete
+🧻|Toallitas de bebé||paquete
+🍼|Leche de fórmula|leche de continuacion|bote
+🥣|Potitos|papilla,cereales de bebe|pack
+🧴|Crema del pañal|gel de bebe|ud`,
+lim: `# Ropa
+🧺|Detergente|detergente ropa,jabon de ropa,capsulas lavadora|ud
 🌸|Suavizante|suavizante de ropa|ud
-🍽️|Lavavajillas|pastillas lavavajillas,fairy,jabon de platos|ud
-🧹|Friegasuelos|fregasuelos,limpiador de suelos|ud
+🧴|Quitamanchas|blanqueador,vanish|ud
+# Cocina
+🍽️|Lavavajillas|pastillas lavavajillas|ud
+🧴|Lavavajillas a mano|fairy,jabon de platos,mistol|ud
+🧂|Sal para lavavajillas|abrillantador|ud
 🧽|Estropajos|estropajo,esponjas|paquete
 🧻|Papel de cocina|rollo de cocina,papel absorbente|paquete
+🧻|Servilletas|servilleta|paquete
+🧻|Papel de aluminio|papel albal|rollo
+🧻|Film transparente|papel film|rollo
+🧻|Papel de horno|papel vegetal|rollo
+🛍️|Bolsas de congelar|bolsas zip,bolsas de bocadillo|caja
+🥡|Táperes|tuppers,fiambreras|ud
+🍽️|Platos y vasos desechables|vasos de plastico,platos de carton,cubiertos de plastico|paquete
+# Casa
 🗑️|Bolsas de basura|bolsas basura|rollo
+🧹|Friegasuelos|fregasuelos,limpiador de suelos|ud
 🧴|Lejía|lejia,cloro|ud
-🧴|Limpiador multiusos|multiusos,desengrasante,limpiahogar|ud
-🧽|Bayetas|bayeta,trapos,microfibra|paquete
+🧴|Limpiador multiusos|multiusos,limpiahogar|ud
+🧴|Desengrasante|quitagrasas,kh7|ud
+🧴|Limpiador de baño|antical,wc,pato wc,viakal|ud
 ✨|Limpiacristales|limpia cristales|ud
+🧽|Bayetas|bayeta,trapos,microfibra|paquete
+🧹|Fregona|mocho,recambio fregona,escoba,recogedor|ud
 🧤|Guantes de limpieza|guantes|ud
-🧻|Papel de aluminio|papel albal,film transparente,papel de horno|rollo
+🌬️|Ambientador|ambientadores|ud
+🕯️|Velas|vela,cerillas,mechero|ud
+🐜|Insecticida|antimosquitos,matacucarachas|ud
 💡|Bombillas|bombilla|ud
-🔋|Pilas|pila,baterias|paquete
-🌬️|Ambientador|ambientadores,velas|ud
-🧴|Quitagrasas|antical,limpiador baño,wc,pato wc|ud`,
-mas: `🐶|Pienso para perro|comida de perro,pienso perro|bolsa
+🔋|Pilas|pila,baterias|paquete`,
+mas: `# Perro
+🐶|Pienso para perro|comida de perro,pienso perro|bolsa
+🥫|Comida húmeda para perro|latas perro|pack
+🦴|Premios para perro|snacks perro,huesos,chuches perro|paquete
+🛍️|Bolsas para perro|bolsas para cacas|paquete
+# Gato
 🐱|Pienso para gato|comida de gato,pienso gato|bolsa
-🥫|Comida húmeda mascota|latas perro,latas gato,sobres gato|pack
+🥫|Comida húmeda para gato|latas gato,sobres gato|pack
 🐾|Arena para gato|arena gato,arena|bolsa
-🦴|Premios mascota|snacks perro,huesos,chuches perro|paquete
-🧻|Empapadores|bolsas para cacas,bolsas perro|paquete`,
-far: `🩹|Tiritas|tirita,apositos|caja
+# Cuidado
+🧻|Empapadores||paquete
+🐾|Antiparasitario|pipeta,collar antiparasitario|ud`,
+far: `# Botiquín
+🩹|Tiritas|tirita,apositos|caja
 💊|Paracetamol|gelocatil,dolocatil|caja
 💊|Ibuprofeno|ibuprofen|caja
+💊|Antiácido|almax,omeprazol|caja
+🤧|Antigripal|frenadol,jarabe para la tos|caja
+🍬|Pastillas para la garganta|strepsils|caja
 💊|Vitaminas|multivitaminico,vitamina c,vitamina d|bote
+🩹|Vendas|gasas,esparadrapo|ud
+🧴|Pomada|voltaren,crema antiinflamatoria|ud
 🤒|Termómetro|termometro|ud
 💧|Suero fisiológico|suero,suero fisiologico,monodosis|caja
-🧴|Gel desinfectante|gel hidroalcoholico,alcohol,agua oxigenada,betadine|ud
+🧴|Gel desinfectante|gel hidroalcoholico|ud
+🧴|Alcohol|agua oxigenada,betadine|ud
+🦟|Repelente de mosquitos|after bite|ud
 😷|Mascarillas|mascarilla|caja
-👁️|Líquido de lentillas|lentillas,liquido lentillas|ud`,
+👁️|Líquido de lentillas|lentillas,liquido lentillas|ud
+🔴|Preservativos|condones|caja`,
+otr: `# Otros
+🌷|Flores|ramo de flores|ud
+🪴|Plantas|planta,tierra,macetas|ud
+🔥|Carbón|carbon,pastillas de encendido,barbacoa|bolsa
+🎁|Regalo|papel de regalo,tarjeta|ud
+🖊️|Papelería|boligrafos,cuadernos,folios,celo|ud
+📰|Prensa|periodico,revista|ud
+🧰|Ferretería|pegamento,cinta americana,tornillos|ud
+🧦|Ropa|calcetines,ropa interior|ud`,
 };
 const UNITS = [['', 'Sin unidad'], ['ud', 'ud'], ['kg', 'kg'], ['g', 'g'], ['L', 'L'], ['ml', 'ml'], ['paquete', 'paquete'], ['pack', 'pack'], ['bote', 'bote'], ['lata', 'lata'], ['botella', 'botella'], ['bolsa', 'bolsa'], ['bandeja', 'bandeja'], ['caja', 'caja'], ['docena', 'docena'], ['rollo', 'rollo']];
 const UNIT_PL = {ud:'ud', kg:'kg', g:'g', L:'L', ml:'ml', paquete:'paquetes', pack:'packs', bote:'botes', lata:'latas', botella:'botellas', bolsa:'bolsas', bandeja:'bandejas', caja:'cajas', docena:'docenas', rollo:'rollos'};
@@ -1013,10 +1323,12 @@ const sing = s => norm(s).split(' ').map(sing1).join(' ');
 const STOP = new Set(['de', 'del', 'la', 'el', 'los', 'las', 'para', 'con', 'en', 'y', 'un', 'una', 'unos', 'unas', 'al', 'a']);
 const CATALOG = [];
 for(const [c, txt] of Object.entries(CATALOG_TXT)){
+  let g = '';
   for(const line of txt.split('\n')){
+    if(line[0] === '#'){ g = line.slice(1).trim(); continue; }
     const [e, n, al, u] = line.split('|');
     if(!n) continue;
-    CATALOG.push({id: 'k' + CATALOG.length, n, e, c, u: u || '', al: (al || '').split(',').map(s => s.trim()).filter(Boolean), base: true});
+    CATALOG.push({id: 'k' + CATALOG.length, n, e, c, g, u: u || '', al: (al || '').split(',').map(s => s.trim()).filter(Boolean), base: true});
   }
 }
 /* claves de cada producto (nombre y sinónimos, en singular y sin acentos) */
@@ -1193,7 +1505,7 @@ function makeItem(o, extra = {}){
   if(f){ if(f.exact && !o.keepName) n = f.p.n; e ||= f.p.e; c ||= f.p.c; }
   if(!CAT_MAP[c]) c = 'otr';
   const me0 = S.set.me;
-  return Object.assign({id: uid(), l: S.set.list || 'main', n, e: e || catOf(c).e, c, q: o.q ?? null, u: o.u || '', nt: o.nt || '', urg: !!o.urg, by: me0, at: Date.now(), cart: 0, guess: !f && !o.c ? 1 : 0}, extra);
+  return Object.assign({id: uid(), l: S.set.list || 'main', n, e: e || catOf(c).e, c, q: o.q ?? null, u: o.u || '', nt: o.nt || '', urg: !!o.urg, by: me0, at: Date.now(), cart: 0, guess: !f && !o.c ? 1 : 0}, o.img ? {img: o.img} : {}, extra);
 }
 const sameName = (a, b) => sing(a) === sing(b);
 const listItems = (l = S.set.list) => S.items.filter(i => i.l === l);
@@ -1387,12 +1699,15 @@ function applyTheme(){
 }
 
 /* ---------- mosaicos ---------- */
+const OFF_IMG = 'https://images.openfoodfacts.org/';
+/* foto del producto si la tiene (solo de Open Food Facts); si falla la carga, queda el emoji */
+const pic = x => x.img && String(x.img).startsWith(OFF_IMG) ? `<img src="${esc(x.img)}" alt="${esc(x.e || catOf(x.c).e)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(document.createTextNode(this.alt))">` : esc(x.e || catOf(x.c).e);
 function tile(i, o = {}){
   const c = catOf(i.c), q = qtyTxt(i.q, i.u);
   const sub = [q, i.nt].filter(Boolean).join(' · ');
   const lp = o.price ? lastPrice(i.n, o.store) : null;
   return `<button class="tile ${i.cart ? 'in' : ''} ${i.urg && !i.cart ? 'urg' : ''} ${UI.flash === i.id ? 'flash' : ''} ${o.big ? 'big' : ''}" style="--cc:${c.col}" data-act="${o.act || 'it-tap'}" data-id="${esc(i.id)}" data-lp="it">
-    <span class="te">${esc(i.e || c.e)}</span>
+    <span class="te">${pic(i)}</span>
     <span class="tn">${esc(i.n)}</span>
     ${sub ? `<span class="tq">${esc(sub)}</span>` : ''}
     ${lp ? `<span class="tp">≈ ${fmt(lp.p)}</span>` : ''}
@@ -1404,8 +1719,8 @@ function tile(i, o = {}){
 /* mosaico de producto para añadir (catálogo, sugerencias, recientes) */
 function ptile(p, o = {}){
   const c = catOf(p.c);
-  return `<button class="tile add ${o.cls || ''}" style="--cc:${c.col}" data-act="${o.act || 'p-add'}" data-n="${esc(p.n)}" data-e="${esc(p.e || '')}" data-c="${esc(p.c || '')}" ${o.q ? `data-q="${esc(o.q)}" data-u="${esc(o.u || '')}"` : ''} ${o.attrs || ''}>
-    <span class="te">${esc(p.e || c.e)}</span><span class="tn">${esc(p.n)}</span>${o.sub ? `<span class="tq">${o.sub}</span>` : ''}${o.badge ? `<span class="tb">${o.badge}</span>` : ''}</button>`;
+  return `<button class="tile add ${o.cls || ''}" style="--cc:${c.col}" data-act="${o.act || 'p-add'}" data-n="${esc(p.n)}" data-e="${esc(p.e || '')}" data-c="${esc(p.c || '')}" ${p.img ? `data-img="${esc(p.img)}"` : ''} ${o.q ? `data-q="${esc(o.q)}" data-u="${esc(o.u || '')}"` : ''} ${o.attrs || ''}>
+    <span class="te">${pic(p)}</span><span class="tn">${esc(p.n)}</span>${o.sub ? `<span class="tq">${o.sub}</span>` : ''}${o.badge ? `<span class="tb">${o.badge}</span>` : ''}</button>`;
 }
 const catHead = (cid, n, right = '') => { const c = catOf(cid); return `<div class="ch" style="--cc:${c.col}"><span class="che">${c.e}</span><span class="chn">${esc(c.n)}</span><span class="chc">${n}</span>${right}</div>`; };
 
@@ -1516,24 +1831,22 @@ function pgLista(){
   if(mi.length) h += `<button class="banner-btn" data-act="menu-to-list" data-w="${monday(today())}">🍽️ <span><b>${mi.length} ingredientes del menú</b> de esta semana no están en la lista</span><span class="go">Añadir ${ic('right')}</span></button>`;
   const rec = recentProducts(16).filter(r => !due.some(d => d.h.k === r.k));
   if(rec.length) h += sec('Comprado hace poco') + `<div class="tiles sug">${rec.map(r => ptile(r, {sub: daysAgoTxt(diffD(r.dates[r.dates.length - 1], today()))})).join('')}</div>`;
-  h += sec('Todos los productos', `<span class="dim">Toca para añadir</span>`);
-  h += CATS.filter(c => c.id !== 'otr').map(c => {
-    const prods = allProducts().filter(p => p.c === c.id), open = UI.open[c.id];
-    return `<div class="acc ${open ? 'open' : ''}" style="--cc:${c.col}"><button class="acc-h" data-act="acc" data-id="${c.id}"><span class="che">${c.e}</span><span class="chn">${esc(c.n)}</span><span class="chc">${prods.length}</span>${ic(open ? 'up' : 'down')}</button>${open ? `<div class="tiles sug">${prods.map(p => ptile(p)).join('')}</div>` : ''}</div>`;
-  }).join('');
+  h += sec('Explorar por pasillos', `<span class="dim">${allProducts().length} productos</span>`);
+  h += `<div class="cats">${CATS.map(c => { const n = allProducts().filter(p => p.c === c.id).length; return n ? `<button class="catc" style="--cc:${c.col}" data-act="browse" data-id="${c.id}"><span class="cce">${c.e}</span><b>${esc(c.n)}</b><small>${n}</small></button>` : ''; }).join('')}</div>
+  <button class="banner-btn" data-act="browse" data-id="" data-off="1">🔎 <span><b>¿No está? Busquen el producto real</b>, con marca y foto, entre miles</span><span class="go">Buscar ${ic('right')}</span></button>`;
   return h;
 }
 function addSuggest(q){
   const box = $('#add-sug'); if(!box) return;
   q = (q || '').trim();
-  if(!q){ box.innerHTML = ''; box.classList.remove('on'); return; }
+  if(!q){ box.innerHTML = ''; box.classList.remove('on'); if(UI.dirty){ UI.dirty = false; render(); } return; }
   const parts = splitInput(q);
   if(parts.length > 1){
     const parsed = parts.map(parseOne);
     box.innerHTML = `<div class="sug-multi"><span>${parsed.length} productos: ${parsed.map(p => esc(p.n)).join(', ')}</span><button class="btn pri sm" data-act="add-enter">Añadir los ${parsed.length}</button>${aiOn() ? `<button class="btn sm ai-b" data-act="ai-text">${ic('spark')} Con IA</button>` : ''}</div>`;
   } else {
     const one = parseOne(q), res = searchProducts(one.n, 10), exact = res.some(p => sameName(p.n, one.n));
-    box.innerHTML = `<div class="tiles sug">${res.map(p => ptile(p, {act: 'add-pick', q: one.q != null ? one.q : '', u: one.u})).join('')}${exact ? '' : `<button class="tile add new" data-act="add-enter"><span class="te">${esc(emojiFor(one.n))}</span><span class="tn">Añadir «${esc(one.n)}»</span>${one.q ? `<span class="tq">${esc(qtyTxt(one.q, one.u))}</span>` : ''}</button>`}</div>${aiOn() && q.split(' ').length > 3 ? `<button class="btn sm ai-b" data-act="ai-text">${ic('spark')} Entender con IA</button>` : ''}`;
+    box.innerHTML = `<div class="tiles sug">${res.map(p => ptile(p, {act: 'add-pick', q: one.q != null ? one.q : '', u: one.u})).join('')}${exact ? '' : `<button class="tile add new" data-act="add-enter"><span class="te">${esc(emojiFor(one.n))}</span><span class="tn">Añadir «${esc(one.n)}»</span>${one.q ? `<span class="tq">${esc(qtyTxt(one.q, one.u))}</span>` : ''}</button>`}</div>${one.n.length >= 3 ? `<button class="off-b" data-act="off-go" data-q="${esc(one.n)}">🔎 Buscar «${esc(one.n)}» con marca y foto</button><div class="off-res"></div>` : ''}${aiOn() && q.split(' ').length > 3 ? `<button class="btn sm ai-b" data-act="ai-text">${ic('spark')} Entender con IA</button>` : ''}`;
   }
   box.classList.add('on');
 }
@@ -1563,7 +1876,7 @@ function pgSuper(){
 function srow(i, st){
   const c = catOf(i.c), sub = [qtyTxt(i.q, i.u), i.nt].filter(Boolean).join(' · '), lp = !i.cart ? lastPrice(i.n, st) : null;
   return `<button class="srow ${i.cart ? 'in' : ''} ${i.urg && !i.cart ? 'urg' : ''} ${UI.flash === i.id ? 'flash' : ''}" style="--cc:${c.col}" data-act="it-tap" data-id="${esc(i.id)}" data-lp="it">
-    <span class="se">${esc(i.e || c.e)}</span><span class="sm"><b>${esc(i.n)}${i.urg && !i.cart ? ' 🔥' : ''}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span>
+    <span class="se">${pic(i)}</span><span class="sm"><b>${esc(i.n)}${i.urg && !i.cart ? ' 🔥' : ''}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span>
     ${lp ? `<span class="spr">≈ ${fmt(lp.p)}</span>` : ''}${S.people.length > 1 && i.by ? `<span class="tw" style="--c:${pcol(i.by)}">${esc(pinit(i.by))}</span>` : ''}<span class="sck">${ic('check')}</span></button>`;
 }
 
@@ -1854,14 +2167,14 @@ Object.assign(ACT, {
     aiClassifyLater();
   },
   'add-pick': el => {
-    const q = $('#add-q'), o = {n: el.dataset.n, e: el.dataset.e, c: el.dataset.c};
+    const q = $('#add-q'), o = {n: el.dataset.n, e: el.dataset.e, c: el.dataset.c, img: el.dataset.img, keepName: !!el.dataset.img};
     if(el.dataset.q) o.q = +el.dataset.q; if(el.dataset.u) o.u = el.dataset.u;
     const r = addParsed([o], UI.page === 'super' ? 'super' : '');
     if(q) q.value = ''; addSuggest('');
     commit({fast: true}); toast(addMsg(r), r.added ? () => { S.items = S.items.filter(i => i !== r.last); } : null);
   },
   'p-add': el => {
-    const r = addParsed([{n: el.dataset.n, e: el.dataset.e, c: el.dataset.c}]);
+    const r = addParsed([{n: el.dataset.n, e: el.dataset.e, c: el.dataset.c, img: el.dataset.img, keepName: !!el.dataset.img}]);
     buzz(); commit({fast: true});
     toast(r.dup ? `${esc(el.dataset.e)} ${esc(el.dataset.n)} ya está en la lista` : addMsg(r), r.added ? () => { S.items = S.items.filter(i => i !== r.last); } : null, 2600);
   },
@@ -2564,6 +2877,85 @@ Object.assign(ACT, {
     if(real){ S = migrate(real); S.demo = false; lsSet(KEY + '.real', null); } else { S = blank(); S.set.theme = th; }
     save({quiet: true}); location.hash = real ? '#inicio' : ''; applyTheme(); render(); window.scrollTo(0, 0);
     if(real && GH) ghSync();
+  },
+});
+
+/* ---------- explorar el catálogo por pasillos ---------- */
+function browseSheet(cid, focus){
+  UI.br = {c: CAT_MAP[cid] ? cid : CATS[0].id, q: ''};
+  openSheet({title: 'Productos', cls: 'br-sh', onClose: () => { UI.br = null; render(); },
+    body: `<div class="br-top"><div class="addq">${ic('search')}<input id="br-q" type="search" placeholder="Buscar entre todos los productos…" autocomplete="off" autocorrect="off" data-in="br-q" enterkeyhint="search" aria-label="Buscar productos"></div><div class="chips" id="br-c">${CATS.map(c => `<button class="chip" data-act="br-cat" data-id="${c.id}">${c.e} ${esc(c.n)}</button>`).join('')}</div></div><div id="br-l"></div>`,
+    foot: `<span id="br-n" class="dim"></span><span class="sp"></span><button class="btn pri" data-act="sheet-close">Listo</button>`});
+  browsePaint();
+  if(focus) setTimeout(() => { const q = $('#br-q'); if(q) q.focus(); }, 260);
+}
+const browseCount = () => { const n = $('#br-n'); if(n) n.innerHTML = `<b>${pending().length}</b> en la lista`; };
+function browsePaint(){
+  const B = UI.br, l = $('#br-l'); if(!B || !l) return;
+  const on = new Set(pending().map(i => sing(i.n)));
+  const t = p => ptile(p, {act: 'br-tog', cls: on.has(sing(p.n)) ? 'sel' : ''});
+  let h;
+  if(B.q){
+    const res = searchProducts(B.q, 60), one = parseOne(B.q);
+    h = `<div class="tiles sug">${res.map(t).join('')}${res.some(p => sameName(p.n, one.n)) ? '' : `<button class="tile add new" data-act="br-new"><span class="te">${esc(emojiFor(one.n))}</span><span class="tn">Añadir «${esc(one.n)}»</span></button>`}</div>${B.q.length >= 3 ? `<button class="off-b" data-act="off-go" data-q="${esc(B.q)}">🔎 Buscar «${esc(B.q)}» con marca y foto</button><div class="off-res"></div>` : ''}`;
+  } else {
+    const groups = new Map();
+    for(const p of allProducts().filter(p => p.c === B.c)){ const g = p.base ? (p.g || '') : 'Añadidos por ustedes'; if(!groups.has(g)) groups.set(g, []); groups.get(g).push(p); }
+    h = [...groups.entries()].map(([g, arr]) => (groups.size > 1 && g ? `<h4 class="sub-h">${esc(g)}</h4>` : '') + `<div class="tiles sug">${arr.map(t).join('')}</div>`).join('') || '<div class="empty">Aún no hay productos en este pasillo.</div>';
+  }
+  l.innerHTML = h;
+  $$('#br-c .chip').forEach(c => { const a = !B.q && c.dataset.id === B.c; c.classList.toggle('on', a); if(a && c.scrollIntoView) c.scrollIntoView({block: 'nearest', inline: 'center'}); });
+  browseCount();
+}
+
+/* ---------- productos reales (Open Food Facts): marca, formato y foto ---------- */
+const OFF_CATS = [['frozen', 'con'], ['baby', 'bbe'], ['pet-food', 'mas'], ['beverages', 'beb'], ['cheeses', 'cha'], ['dairies', 'lac'], ['milks', 'lac'], ['yogurts', 'lac'], ['eggs', 'lac'], ['seafood', 'pes'], ['fishes', 'pes'], ['cold-cuts', 'cha'], ['meats', 'car'], ['breads', 'pan'], ['pastries', 'pan'], ['viennoiseries', 'pan'], ['breakfasts', 'dul'], ['snacks', 'dul'], ['biscuits', 'dul'], ['chocolates', 'dul'], ['confectioneries', 'dul'], ['spreads', 'dul'], ['meals', 'pre'], ['sandwiches', 'pre'], ['fruits', 'fru'], ['vegetables', 'fru'], ['pastas', 'des'], ['cereals', 'des'], ['legumes', 'des'], ['canned', 'des'], ['sauces', 'des'], ['condiments', 'des'], ['fats', 'des'], ['groceries', 'des']];
+function offCat(tags, name){
+  const ts = (Array.isArray(tags) ? tags : []).map(String).filter(x => !/plant-based/.test(x));
+  for(const [k, c] of OFF_CATS) if(ts.some(x => x.includes(k))) return c;
+  const f = findProduct(name); return f ? f.p.c : 'otr';
+}
+async function offSearch(q){
+  const f = 'code,product_name,product_name_es,brands,quantity,image_front_small_url,categories_tags', enc = encodeURIComponent(q);
+  let list;
+  try{ const r = await fetch(`https://es.openfoodfacts.org/cgi/search.pl?search_terms=${enc}&search_simple=1&action=process&json=1&page_size=24&fields=${f}`); if(!r.ok) throw new Error(r.status); list = (await r.json()).products || []; }
+  catch(e){ const r = await fetch(`https://search.openfoodfacts.org/search?q=${enc}&page_size=24&langs=es&fields=${f}`); if(!r.ok) throw new Error(r.status); list = (await r.json()).hits || []; }
+  const seen = new Set(), out = [];
+  for(const h of list){
+    const n = cap1(String(h.product_name_es || h.product_name || '').replace(/\s+/g, ' ').trim()).slice(0, 44); if(n.length < 2) continue;
+    const br = String(Array.isArray(h.brands) ? h.brands[0] || '' : h.brands || '').split(',')[0].replace(/^[a-z]{2}:/, '').trim().slice(0, 26);
+    const k = sing(n) + '|' + norm(br) + '|' + norm(h.quantity || ''); if(seen.has(k)) continue; seen.add(k);
+    const c = offCat(h.categories_tags, n), fp = findProduct(n), img = String(h.image_front_small_url || '');
+    out.push({n, br, c, e: fp ? fp.p.e : catOf(c).e, nt: [br, String(h.quantity || '').slice(0, 16)].filter(Boolean).join(' · '), img: img.startsWith(OFF_IMG) ? img : ''});
+  }
+  return out.sort((a, b) => !!b.img - !!a.img).slice(0, 18);
+}
+Object.assign(IN, {'br-q': el => { if(!UI.br) return; UI.br.q = el.value.trim(); browsePaint(); }});
+Object.assign(ACT, {
+  'browse': el => browseSheet(el.dataset.id, el.dataset.off),
+  'br-cat': el => { UI.br.c = el.dataset.id; UI.br.q = ''; const q = $('#br-q'); if(q) q.value = ''; browsePaint(); const b = $('#sheet-root .sh-b'); if(b) b.scrollTop = 0; },
+  'br-tog': el => {
+    const n = el.dataset.n, ex = S.items.find(i => i.l === (S.set.list || 'main') && !i.cart && sameName(i.n, n));
+    if(ex){ S.items = S.items.filter(i => i !== ex); el.classList.remove('sel'); }
+    else { addItem({n, e: el.dataset.e, c: el.dataset.c, img: el.dataset.img, keepName: !!el.dataset.img}); el.classList.add('sel'); }
+    buzz(); save({fast: true}); renderNav(); browseCount();
+  },
+  'br-new': () => { const q = $('#br-q'); if(!q || !q.value.trim()) return; addParsed(splitInput(q.value).map(parseOne)); q.value = ''; UI.br.q = ''; save({fast: true}); renderNav(); browsePaint(); aiClassifyLater(); toast('Añadido a la lista'); },
+  'off-go': async el => {
+    const box = el.nextElementSibling; if(!box) return;
+    el.disabled = true; box.innerHTML = aiLoading('Buscando productos reales…');
+    try{
+      const res = UI.off = await offSearch(el.dataset.q);
+      box.innerHTML = res.length ? `<div class="tiles sug">${res.map((p, k) => `<button class="tile add ph-t" style="--cc:${catOf(p.c).col}" data-act="off-add" data-k="${k}"><span class="te">${pic(p)}</span><span class="tn">${esc(p.n)}</span>${p.nt ? `<span class="tq">${esc(p.nt)}</span>` : ''}</button>`).join('')}</div><div class="note">Datos y fotos de Open Food Facts, una base abierta con miles de productos de supermercado.</div>` : '<div class="empty">No he encontrado productos con ese nombre. Prueben con la marca.</div>';
+    }catch(e){ console.warn(e); box.innerHTML = '<div class="empty">No se ha podido buscar ahora. Revisen la conexión y prueben otra vez.</div>'; }
+    el.disabled = false;
+  },
+  'off-add': el => {
+    const p = (UI.off || [])[+el.dataset.k]; if(!p) return;
+    const r = addItem({n: p.n, e: p.e, c: p.c, nt: p.nt, img: p.img, keepName: true});
+    if(!allProducts().some(x => sameName(x.n, p.n))){ S.catalog.unshift({id: 'c' + uid(), n: p.n, e: p.e, c: p.c, u: '', al: p.br && !sameName(p.br, p.n) ? [p.br] : [], img: p.img}); S.catalog = S.catalog.slice(0, 400); }
+    el.classList.add('sel'); buzz(); save({fast: true}); renderNav(); browseCount(); UI.dirty = true;
+    toast(r.dup ? `${esc(p.n)} ya estaba en la lista` : `${esc(p.e)} ${esc(p.n)} añadido`, null, 2200);
   },
 });
 

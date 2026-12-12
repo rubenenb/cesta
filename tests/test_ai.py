@@ -54,7 +54,7 @@ def answer(body):
         names = ['Arepas con queso'] if 'Arepas' in q else ['Pollo al horno']
         return tu('platos', {'platos': [{'n': n, 'e': '🫓', 'sv': 2, 'ing': ING(('Harina de maíz', 300, 'g', 'des', '🫓'), ('Queso fresco', 1, 'ud', 'cha', '🧀'))} for n in names]})
     if t == 'ideas': return tu('ideas', {'ideas': [{'n': 'Huevos rotos', 'e': '🍳', 'por_que': 'Tenéis huevos y patatas.', 'tiempo': '20 min', 'falta': [{'n': 'Jamón serrano', 'c': 'cha', 'e': '🍖'}]}, {'n': 'Arroz a la cubana', 'e': '🍚', 'por_que': 'Arroz, tomate y huevos.', 'tiempo': '25 min', 'falta': []}]})
-    if t == 'clasificar': return tu('clasificar', {'items': [{'i': 0, 'n': 'Kombucha de jengibre', 'c': 'beb', 'e': '🍹'}]})
+    if t == 'clasificar': return tu('clasificar', {'items': [{'i': 0, 'n': 'Okonomiyaki casero', 'c': 'pre', 'e': '🥞'}]})
     return {'content': [{'type': 'text', 'text': '?'}], 'stop_reason': 'end_turn', 'usage': {}}
 
 def api(route, request):
@@ -160,12 +160,12 @@ with sync_playwright() as p:
     pg.goto(URL + '#lista'); pg.wait_for_timeout(200)
     pg.fill('#add-q', 'zumo de piña natural'); pg.press('#add-q', 'Enter'); pg.wait_for_timeout(100)
     assert pg.evaluate('S.items.find(i => i.n === "Zumo de piña natural").c') == 'beb', 'coincide por la palabra principal'
-    pg.fill('#add-q', 'kombucha de jengibre'); pg.press('#add-q', 'Enter'); pg.wait_for_timeout(100)
-    assert pg.evaluate('S.items.find(i => i.n === "Kombucha de jengibre").c') == 'otr', 'no se cuela en frutas'
-    pg.wait_for_function('S.items.some(i => i.n === "Kombucha de jengibre" && i.c === "beb")', timeout=6000)
-    assert pg.evaluate('S.catalog.some(p => p.n === "Kombucha de jengibre")')
-    pg.fill('#add-q', 'kombucha de jengibre'); pg.wait_for_timeout(100)
-    assert 'Kombucha' in pg.inner_text('#add-sug'), 'aprendido para la próxima'
+    pg.fill('#add-q', 'okonomiyaki casero'); pg.press('#add-q', 'Enter'); pg.wait_for_timeout(100)
+    assert pg.evaluate('S.items.find(i => i.n === "Okonomiyaki casero").c') == 'otr', 'no se cuela en frutas'
+    pg.wait_for_function('S.items.some(i => i.n === "Okonomiyaki casero" && i.c === "pre")', timeout=6000)
+    assert pg.evaluate('S.catalog.some(p => p.n === "Okonomiyaki casero")')
+    pg.fill('#add-q', 'okonomiyaki casero'); pg.wait_for_timeout(100)
+    assert 'Okonomiyaki' in pg.inner_text('#add-sug'), 'aprendido para la próxima'
     # 9) asistente conversacional que actúa
     pg.fill('#add-q', ''); pg.click('.ai-btn'); pg.wait_for_timeout(250)
     pg.fill('#chat-in', 'añade queso y un par de botellas de vino'); pg.click('[data-act="chat-send"]')

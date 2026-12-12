@@ -328,3 +328,82 @@ Object.assign(ACT, {
     if(real && GH) ghSync();
   },
 });
+
+/* ---------- explorar el catálogo por pasillos ---------- */
+function browseSheet(cid, focus){
+  UI.br = {c: CAT_MAP[cid] ? cid : CATS[0].id, q: ''};
+  openSheet({title: 'Productos', cls: 'br-sh', onClose: () => { UI.br = null; render(); },
+    body: `<div class="br-top"><div class="addq">${ic('search')}<input id="br-q" type="search" placeholder="Buscar entre todos los productos…" autocomplete="off" autocorrect="off" data-in="br-q" enterkeyhint="search" aria-label="Buscar productos"></div><div class="chips" id="br-c">${CATS.map(c => `<button class="chip" data-act="br-cat" data-id="${c.id}">${c.e} ${esc(c.n)}</button>`).join('')}</div></div><div id="br-l"></div>`,
+    foot: `<span id="br-n" class="dim"></span><span class="sp"></span><button class="btn pri" data-act="sheet-close">Listo</button>`});
+  browsePaint();
+  if(focus) setTimeout(() => { const q = $('#br-q'); if(q) q.focus(); }, 260);
+}
+const browseCount = () => { const n = $('#br-n'); if(n) n.innerHTML = `<b>${pending().length}</b> en la lista`; };
+function browsePaint(){
+  const B = UI.br, l = $('#br-l'); if(!B || !l) return;
+  const on = new Set(pending().map(i => sing(i.n)));
+  const t = p => ptile(p, {act: 'br-tog', cls: on.has(sing(p.n)) ? 'sel' : ''});
+  let h;
+  if(B.q){
+    const res = searchProducts(B.q, 60), one = parseOne(B.q);
+    h = `<div class="tiles sug">${res.map(t).join('')}${res.some(p => sameName(p.n, one.n)) ? '' : `<button class="tile add new" data-act="br-new"><span class="te">${esc(emojiFor(one.n))}</span><span class="tn">Añadir «${esc(one.n)}»</span></button>`}</div>${B.q.length >= 3 ? `<button class="off-b" data-act="off-go" data-q="${esc(B.q)}">🔎 Buscar «${esc(B.q)}» con marca y foto</button><div class="off-res"></div>` : ''}`;
+  } else {
+    const groups = new Map();
+    for(const p of allProducts().filter(p => p.c === B.c)){ const g = p.base ? (p.g || '') : 'Añadidos por ustedes'; if(!groups.has(g)) groups.set(g, []); groups.get(g).push(p); }
+    h = [...groups.entries()].map(([g, arr]) => (groups.size > 1 && g ? `<h4 class="sub-h">${esc(g)}</h4>` : '') + `<div class="tiles sug">${arr.map(t).join('')}</div>`).join('') || '<div class="empty">Aún no hay productos en este pasillo.</div>';
+  }
+  l.innerHTML = h;
+  $$('#br-c .chip').forEach(c => { const a = !B.q && c.dataset.id === B.c; c.classList.toggle('on', a); if(a && c.scrollIntoView) c.scrollIntoView({block: 'nearest', inline: 'center'}); });
+  browseCount();
+}
+
+/* ---------- productos reales (Open Food Facts): marca, formato y foto ---------- */
+const OFF_CATS = [['frozen', 'con'], ['baby', 'bbe'], ['pet-food', 'mas'], ['beverages', 'beb'], ['cheeses', 'cha'], ['dairies', 'lac'], ['milks', 'lac'], ['yogurts', 'lac'], ['eggs', 'lac'], ['seafood', 'pes'], ['fishes', 'pes'], ['cold-cuts', 'cha'], ['meats', 'car'], ['breads', 'pan'], ['pastries', 'pan'], ['viennoiseries', 'pan'], ['breakfasts', 'dul'], ['snacks', 'dul'], ['biscuits', 'dul'], ['chocolates', 'dul'], ['confectioneries', 'dul'], ['spreads', 'dul'], ['meals', 'pre'], ['sandwiches', 'pre'], ['fruits', 'fru'], ['vegetables', 'fru'], ['pastas', 'des'], ['cereals', 'des'], ['legumes', 'des'], ['canned', 'des'], ['sauces', 'des'], ['condiments', 'des'], ['fats', 'des'], ['groceries', 'des']];
+function offCat(tags, name){
+  const ts = (Array.isArray(tags) ? tags : []).map(String).filter(x => !/plant-based/.test(x));
+  for(const [k, c] of OFF_CATS) if(ts.some(x => x.includes(k))) return c;
+  const f = findProduct(name); return f ? f.p.c : 'otr';
+}
+async function offSearch(q){
+  const f = 'code,product_name,product_name_es,brands,quantity,image_front_small_url,categories_tags', enc = encodeURIComponent(q);
+  let list;
+  try{ const r = await fetch(`https://es.openfoodfacts.org/cgi/search.pl?search_terms=${enc}&search_simple=1&action=process&json=1&page_size=24&fields=${f}`); if(!r.ok) throw new Error(r.status); list = (await r.json()).products || []; }
+  catch(e){ const r = await fetch(`https://search.openfoodfacts.org/search?q=${enc}&page_size=24&langs=es&fields=${f}`); if(!r.ok) throw new Error(r.status); list = (await r.json()).hits || []; }
+  const seen = new Set(), out = [];
+  for(const h of list){
+    const n = cap1(String(h.product_name_es || h.product_name || '').replace(/\s+/g, ' ').trim()).slice(0, 44); if(n.length < 2) continue;
+    const br = String(Array.isArray(h.brands) ? h.brands[0] || '' : h.brands || '').split(',')[0].replace(/^[a-z]{2}:/, '').trim().slice(0, 26);
+    const k = sing(n) + '|' + norm(br) + '|' + norm(h.quantity || ''); if(seen.has(k)) continue; seen.add(k);
+    const c = offCat(h.categories_tags, n), fp = findProduct(n), img = String(h.image_front_small_url || '');
+    out.push({n, br, c, e: fp ? fp.p.e : catOf(c).e, nt: [br, String(h.quantity || '').slice(0, 16)].filter(Boolean).join(' · '), img: img.startsWith(OFF_IMG) ? img : ''});
+  }
+  return out.sort((a, b) => !!b.img - !!a.img).slice(0, 18);
+}
+Object.assign(IN, {'br-q': el => { if(!UI.br) return; UI.br.q = el.value.trim(); browsePaint(); }});
+Object.assign(ACT, {
+  'browse': el => browseSheet(el.dataset.id, el.dataset.off),
+  'br-cat': el => { UI.br.c = el.dataset.id; UI.br.q = ''; const q = $('#br-q'); if(q) q.value = ''; browsePaint(); const b = $('#sheet-root .sh-b'); if(b) b.scrollTop = 0; },
+  'br-tog': el => {
+    const n = el.dataset.n, ex = S.items.find(i => i.l === (S.set.list || 'main') && !i.cart && sameName(i.n, n));
+    if(ex){ S.items = S.items.filter(i => i !== ex); el.classList.remove('sel'); }
+    else { addItem({n, e: el.dataset.e, c: el.dataset.c, img: el.dataset.img, keepName: !!el.dataset.img}); el.classList.add('sel'); }
+    buzz(); save({fast: true}); renderNav(); browseCount();
+  },
+  'br-new': () => { const q = $('#br-q'); if(!q || !q.value.trim()) return; addParsed(splitInput(q.value).map(parseOne)); q.value = ''; UI.br.q = ''; save({fast: true}); renderNav(); browsePaint(); aiClassifyLater(); toast('Añadido a la lista'); },
+  'off-go': async el => {
+    const box = el.nextElementSibling; if(!box) return;
+    el.disabled = true; box.innerHTML = aiLoading('Buscando productos reales…');
+    try{
+      const res = UI.off = await offSearch(el.dataset.q);
+      box.innerHTML = res.length ? `<div class="tiles sug">${res.map((p, k) => `<button class="tile add ph-t" style="--cc:${catOf(p.c).col}" data-act="off-add" data-k="${k}"><span class="te">${pic(p)}</span><span class="tn">${esc(p.n)}</span>${p.nt ? `<span class="tq">${esc(p.nt)}</span>` : ''}</button>`).join('')}</div><div class="note">Datos y fotos de Open Food Facts, una base abierta con miles de productos de supermercado.</div>` : '<div class="empty">No he encontrado productos con ese nombre. Prueben con la marca.</div>';
+    }catch(e){ console.warn(e); box.innerHTML = '<div class="empty">No se ha podido buscar ahora. Revisen la conexión y prueben otra vez.</div>'; }
+    el.disabled = false;
+  },
+  'off-add': el => {
+    const p = (UI.off || [])[+el.dataset.k]; if(!p) return;
+    const r = addItem({n: p.n, e: p.e, c: p.c, nt: p.nt, img: p.img, keepName: true});
+    if(!allProducts().some(x => sameName(x.n, p.n))){ S.catalog.unshift({id: 'c' + uid(), n: p.n, e: p.e, c: p.c, u: '', al: p.br && !sameName(p.br, p.n) ? [p.br] : [], img: p.img}); S.catalog = S.catalog.slice(0, 400); }
+    el.classList.add('sel'); buzz(); save({fast: true}); renderNav(); browseCount(); UI.dirty = true;
+    toast(r.dup ? `${esc(p.n)} ya estaba en la lista` : `${esc(p.e)} ${esc(p.n)} añadido`, null, 2200);
+  },
+});

@@ -169,7 +169,7 @@ function makeItem(o, extra = {}){
   if(f){ if(f.exact && !o.keepName) n = f.p.n; e ||= f.p.e; c ||= f.p.c; }
   if(!CAT_MAP[c]) c = 'otr';
   const me0 = S.set.me;
-  return Object.assign({id: uid(), l: S.set.list || 'main', n, e: e || catOf(c).e, c, q: o.q ?? null, u: o.u || '', nt: o.nt || '', urg: !!o.urg, by: me0, at: Date.now(), cart: 0, guess: !f && !o.c ? 1 : 0}, extra);
+  return Object.assign({id: uid(), l: S.set.list || 'main', n, e: e || catOf(c).e, c, q: o.q ?? null, u: o.u || '', nt: o.nt || '', urg: !!o.urg, by: me0, at: Date.now(), cart: 0, guess: !f && !o.c ? 1 : 0}, o.img ? {img: o.img} : {}, extra);
 }
 const sameName = (a, b) => sing(a) === sing(b);
 const listItems = (l = S.set.list) => S.items.filter(i => i.l === l);

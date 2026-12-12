@@ -20,6 +20,15 @@ def shot(pg, name):
 with sync_playwright() as p:
     b = p.chromium.launch()
     ctx = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, is_mobile=True, has_touch=True, service_workers='block')
+    import base64 as _b64, json as _json
+    PNG = _b64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==')
+    OFFH = {'Access-Control-Allow-Origin': '*'}
+    ctx.route('https://images.openfoodfacts.org/**', lambda r: r.fulfill(status=200, content_type='image/png', body=PNG))
+    ctx.route('https://es.openfoodfacts.org/**', lambda r: r.fulfill(status=200, headers=OFFH, content_type='application/json', body=_json.dumps({'products': [
+        {'product_name': 'Cola Cao Original', 'brands': 'Cola Cao,Idilia', 'quantity': '760 g', 'image_front_small_url': 'https://images.openfoodfacts.org/images/products/841/front_es.200.jpg', 'categories_tags': ['en:plant-based-foods-and-beverages', 'en:breakfasts', 'en:cocoa-and-its-products']},
+        {'product_name': 'Cola Cao Original', 'brands': 'Cola Cao', 'quantity': '760 g', 'image_front_small_url': 'https://images.openfoodfacts.org/images/products/842/front_es.200.jpg'},
+        {'product_name': 'Cola Cao Turbo', 'brands': 'Cola Cao', 'quantity': '375 g', 'image_front_small_url': 'https://images.openfoodfacts.org/images/products/843/front_es.200.jpg', 'categories_tags': ['en:beverages']},
+        {'product_name': '', 'brands': 'x'}]})))
     pg = ctx.new_page()
     pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None)
     pg.on('pageerror', lambda e: errs.append(str(e)))
@@ -46,9 +55,27 @@ with sync_playwright() as p:
     pg.fill('#add-q', 'Leche'); pg.press('#add-q', 'Enter'); pg.wait_for_timeout(200)
     assert pg.evaluate('S.items.length') == 5, 'no duplica'
     # añadir desde el catálogo
-    pg.click('.acc-h[data-id="lac"]'); pg.wait_for_timeout(150)
-    pg.click('.acc .tile[data-n="Huevos"]'); pg.wait_for_timeout(200)
-    assert pg.evaluate('S.items.some(i => i.n === "Huevos")')
+    assert pg.evaluate('CATALOG.length') >= 440
+    pg.click('.catc[data-id="lac"]'); pg.wait_for_timeout(350)
+    assert pg.locator('#br-l .sub-h').count() >= 3, 'subgrupos'
+    pg.click('#br-l .tile[data-n="Huevos"]'); pg.click('#br-l .tile[data-n="Mantequilla"]'); pg.wait_for_timeout(100)
+    pg.click('#br-l .tile[data-n="Mantequilla"]'); pg.wait_for_timeout(100)
+    assert pg.evaluate('S.items.some(i => i.n === "Huevos")') and not pg.evaluate('S.items.some(i => i.n === "Mantequilla")'), 'tocar añade y quita'
+    pg.click('[data-act="br-cat"][data-id="cha"]'); pg.wait_for_timeout(150)
+    assert pg.locator('#br-l .tile[data-n="Queso llanero"]').count() == 1
+    shot(pg, '02b-explorar')
+    # productos reales con foto
+    pg.fill('#br-q', 'cola cao'); pg.wait_for_timeout(150)
+    pg.click('[data-act="off-go"]'); pg.wait_for_selector('.off-res .tile'); pg.wait_for_timeout(300)
+    assert pg.locator('.off-res .tile').count() == 2 and pg.locator('.off-res .tile img').count() == 2
+    shot(pg, '02c-reales')
+    pg.click('.off-res .tile >> nth=0'); pg.wait_for_timeout(150)
+    it = pg.evaluate('S.items.find(i => i.n === "Cola Cao Original")')
+    assert it and it['c'] == 'dul' and it['nt'] == 'Cola Cao · 760 g' and it['img'].startswith('https://images.openfoodfacts.org/'), it
+    assert pg.evaluate('S.catalog[0].n') == 'Cola Cao Original'
+    pg.click('.sh-f [data-act="sheet-close"]'); pg.wait_for_timeout(350)
+    assert pg.locator('.tile[data-lp="it"] img').count() == 1, 'la foto sale en la lista'
+    pg.evaluate('S.items = S.items.filter(i => i.n !== "Cola Cao Original"); commit()')
     pg.evaluate('window.scrollTo(0,0)'); pg.wait_for_timeout(100)
     shot(pg, '03-lista')
     # pulsación larga → editar
