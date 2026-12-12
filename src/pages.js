@@ -229,6 +229,7 @@ function pgAjustes(){
   let h = `<div class="ph"><div><h1>Ajustes</h1><div class="sub">${esc(S.set.home)} · ${S.people.length} ${S.people.length === 1 ? 'persona' : 'personas'}</div></div></div>`;
   h += `<section class="card"><h3>Este móvil</h3>${field('¿Quién eres en este dispositivo?', chips('me', S.people.map(p => [p.id, `${avatar(p.id)} ${esc(p.n)}`]), S.set.me, 'set-me'))}
     ${field('Tema', chips('theme', [['light', '☀️ Claro'], ['dark', '🌙 Oscuro'], ['auto', 'Automático']], S.set.theme, 'set-theme'))}
+    ${S.demo ? '' : `<button class="btn sm" data-act="demo-start" style="margin-bottom:10px">👀 Ver la app con datos de ejemplo</button>`}
     ${INSTALL_EVT ? `<button class="btn" data-act="install">${ic('download')} Instalar la app</button>` : `<div class="note">Para tenerla como app: en el iPhone, Safari → Compartir → <b>Añadir a pantalla de inicio</b>. En Android, Chrome → menú → <b>Instalar app</b>.</div>`}</section>`;
   h += `<section class="card"><h3>Casa</h3>${field('Nombre', `<input class="inp" id="home-n" value="${esc(S.set.home)}" data-ch="home-n">`)}
     <div class="people">${S.people.map(p => `<button class="person" data-act="person" data-id="${esc(p.id)}">${avatar(p.id, 'lg')}<span class="pt"><b>${esc(p.n)}${p.id === S.set.me ? ' <small>(tú)</small>' : ''}</b><small>${esc([p.likes && 'Le encanta: ' + p.likes, p.no && 'No le gusta: ' + p.no, p.avoid && 'Evita: ' + p.avoid].filter(Boolean).join(' · ') || 'Toca para apuntar sus gustos')}</small></span>${ic('right')}</button>`).join('')}</div>

@@ -139,6 +139,7 @@ function pgInicio(){
     ${lowMiss.length ? `<button class="btn sm" data-act="pan-all">${ic('cart')} Añadir ${lowMiss.length} a la lista</button>` : ''}</section>`;
   const act = activity();
   if(act) B += `<section class="card"><div class="card-h"><h3>En casa</h3><small class="dim">lo último</small></div><div class="acts">${act}</div></section>`;
+  if(!S.demo && S.trips.length < 2) B += `<button class="banner-btn" data-act="demo-start">👀 <span><b>¿Cómo se verá con unas semanas de uso?</b> Ábranla con datos de ejemplo; lo suyo queda guardado</span><span class="go">Ver ${ic('right')}</span></button>`;
   h += `<div class="hgrid"><div class="hcol">${A}</div><div class="hcol">${B}</div></div>`;
   return h;
 }
@@ -299,7 +300,7 @@ function makeDemo(){
   D.menu[w] = M;
   return D;
 }
-const demoBar = () => `<div class="demo-bar"><span>👀 <b>Datos de ejemplo</b>: toquen lo que quieran.</span><button class="btn sm pri" data-act="demo-exit">Empezar con los míos</button></div>`;
+const demoBar = () => `<div class="demo-bar"><span>👀 <b>Datos de ejemplo</b>: toquen lo que quieran.</span><button class="btn sm pri" data-act="demo-exit">${lsGet(KEY + '.real', null) ? 'Volver a mis datos' : 'Empezar con los míos'}</button></div>`;
 
 Object.assign(ACT, {
   'home-slot': el => { UI.week = null; slotSheet(el.dataset.s); },
@@ -318,6 +319,12 @@ Object.assign(ACT, {
   'split': () => splitList(),
   'split-off': () => { S.items.forEach(i => { delete i.as; }); UI.mine = null; commit({fast: true}); },
   'split-view': el => { UI.mine = el.dataset.v; render(); },
-  'demo-start': () => { S = makeDemo(); save({quiet: true}); UI.invite = null; location.hash = '#inicio'; render(); window.scrollTo(0, 0); },
-  'demo-exit': () => { const th = S.set.theme; S = blank(); S.set.theme = th; save({quiet: true}); location.hash = ''; render(); window.scrollTo(0, 0); },
+  'demo-start': () => { if(S.demo) return; if(S.set.guide && S.people.length) lsSet(KEY + '.real', S); closeSheet(); S = makeDemo(); save({quiet: true}); UI.invite = null; location.hash = '#inicio'; render(); window.scrollTo(0, 0); },
+  'demo-exit': () => {
+    if(!S.demo) return;
+    const th = S.set.theme, real = lsGet(KEY + '.real', null);
+    if(real){ S = migrate(real); S.demo = false; lsSet(KEY + '.real', null); } else { S = blank(); S.set.theme = th; }
+    save({quiet: true}); location.hash = real ? '#inicio' : ''; applyTheme(); render(); window.scrollTo(0, 0);
+    if(real && GH) ghSync();
+  },
 });

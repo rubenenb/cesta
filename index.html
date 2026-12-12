@@ -1707,6 +1707,7 @@ function pgAjustes(){
   let h = `<div class="ph"><div><h1>Ajustes</h1><div class="sub">${esc(S.set.home)} · ${S.people.length} ${S.people.length === 1 ? 'persona' : 'personas'}</div></div></div>`;
   h += `<section class="card"><h3>Este móvil</h3>${field('¿Quién eres en este dispositivo?', chips('me', S.people.map(p => [p.id, `${avatar(p.id)} ${esc(p.n)}`]), S.set.me, 'set-me'))}
     ${field('Tema', chips('theme', [['light', '☀️ Claro'], ['dark', '🌙 Oscuro'], ['auto', 'Automático']], S.set.theme, 'set-theme'))}
+    ${S.demo ? '' : `<button class="btn sm" data-act="demo-start" style="margin-bottom:10px">👀 Ver la app con datos de ejemplo</button>`}
     ${INSTALL_EVT ? `<button class="btn" data-act="install">${ic('download')} Instalar la app</button>` : `<div class="note">Para tenerla como app: en el iPhone, Safari → Compartir → <b>Añadir a pantalla de inicio</b>. En Android, Chrome → menú → <b>Instalar app</b>.</div>`}</section>`;
   h += `<section class="card"><h3>Casa</h3>${field('Nombre', `<input class="inp" id="home-n" value="${esc(S.set.home)}" data-ch="home-n">`)}
     <div class="people">${S.people.map(p => `<button class="person" data-act="person" data-id="${esc(p.id)}">${avatar(p.id, 'lg')}<span class="pt"><b>${esc(p.n)}${p.id === S.set.me ? ' <small>(tú)</small>' : ''}</b><small>${esc([p.likes && 'Le encanta: ' + p.likes, p.no && 'No le gusta: ' + p.no, p.avoid && 'Evita: ' + p.avoid].filter(Boolean).join(' · ') || 'Toca para apuntar sus gustos')}</small></span>${ic('right')}</button>`).join('')}</div>
@@ -2376,6 +2377,7 @@ function pgInicio(){
     ${lowMiss.length ? `<button class="btn sm" data-act="pan-all">${ic('cart')} Añadir ${lowMiss.length} a la lista</button>` : ''}</section>`;
   const act = activity();
   if(act) B += `<section class="card"><div class="card-h"><h3>En casa</h3><small class="dim">lo último</small></div><div class="acts">${act}</div></section>`;
+  if(!S.demo && S.trips.length < 2) B += `<button class="banner-btn" data-act="demo-start">👀 <span><b>¿Cómo se verá con unas semanas de uso?</b> Ábranla con datos de ejemplo; lo suyo queda guardado</span><span class="go">Ver ${ic('right')}</span></button>`;
   h += `<div class="hgrid"><div class="hcol">${A}</div><div class="hcol">${B}</div></div>`;
   return h;
 }
@@ -2536,7 +2538,7 @@ function makeDemo(){
   D.menu[w] = M;
   return D;
 }
-const demoBar = () => `<div class="demo-bar"><span>👀 <b>Datos de ejemplo</b>: toquen lo que quieran.</span><button class="btn sm pri" data-act="demo-exit">Empezar con los míos</button></div>`;
+const demoBar = () => `<div class="demo-bar"><span>👀 <b>Datos de ejemplo</b>: toquen lo que quieran.</span><button class="btn sm pri" data-act="demo-exit">${lsGet(KEY + '.real', null) ? 'Volver a mis datos' : 'Empezar con los míos'}</button></div>`;
 
 Object.assign(ACT, {
   'home-slot': el => { UI.week = null; slotSheet(el.dataset.s); },
@@ -2555,8 +2557,14 @@ Object.assign(ACT, {
   'split': () => splitList(),
   'split-off': () => { S.items.forEach(i => { delete i.as; }); UI.mine = null; commit({fast: true}); },
   'split-view': el => { UI.mine = el.dataset.v; render(); },
-  'demo-start': () => { S = makeDemo(); save({quiet: true}); UI.invite = null; location.hash = '#inicio'; render(); window.scrollTo(0, 0); },
-  'demo-exit': () => { const th = S.set.theme; S = blank(); S.set.theme = th; save({quiet: true}); location.hash = ''; render(); window.scrollTo(0, 0); },
+  'demo-start': () => { if(S.demo) return; if(S.set.guide && S.people.length) lsSet(KEY + '.real', S); closeSheet(); S = makeDemo(); save({quiet: true}); UI.invite = null; location.hash = '#inicio'; render(); window.scrollTo(0, 0); },
+  'demo-exit': () => {
+    if(!S.demo) return;
+    const th = S.set.theme, real = lsGet(KEY + '.real', null);
+    if(real){ S = migrate(real); S.demo = false; lsSet(KEY + '.real', null); } else { S = blank(); S.set.theme = th; }
+    save({quiet: true}); location.hash = real ? '#inicio' : ''; applyTheme(); render(); window.scrollTo(0, 0);
+    if(real && GH) ghSync();
+  },
 });
 
 /* ============================================================

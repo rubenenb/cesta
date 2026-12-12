@@ -131,8 +131,8 @@ with sync_playwright() as p:
     pg.reload(); pg.wait_for_timeout(400)
     assert pg.evaluate('S.trips.length') == 1 and pg.evaluate('document.documentElement.dataset.theme') == 'dark'
     # datos de ejemplo: todas las pantallas vivas, resumen del mes, reparto
-    pg.evaluate('S.set.theme = "light"; applyTheme(); ACT["demo-exit"]()'); pg.wait_for_timeout(300)
-    shot(pg, '15-bienvenida')
+    pg.evaluate('S.set.theme = "light"; save({quiet: true}); applyTheme()')
+    pg.goto(URL + '#ajustes'); pg.wait_for_timeout(300)
     pg.click('[data-act="demo-start"]'); pg.wait_for_timeout(400)
     assert pg.evaluate('S.demo') is True and pg.evaluate('S.trips.length') >= 14, pg.evaluate('S.trips.length')
     assert pg.locator('.in-c').count() >= 3, 'análisis'
@@ -176,9 +176,18 @@ with sync_playwright() as p:
     shot(pg, '30-escritorio-inicio')
     pg.goto(URL + '#lista'); pg.wait_for_timeout(300); shot(pg, '31-escritorio-lista')
     pg.goto(URL + '#gastos'); pg.wait_for_timeout(300); shot(pg, '32-escritorio-gastos')
+    assert 'Volver a mis datos' in pg.inner_text('.demo-bar')
     pg.click('[data-act="demo-exit"]'); pg.wait_for_timeout(300)
-    assert pg.evaluate('S.demo') is False and pg.locator('.welcome2').count() == 1
+    assert pg.evaluate('S.demo') is False and pg.evaluate('S.people[0].n') == 'Ana' and pg.evaluate('S.trips.length') == 1, 'vuelven los datos reales'
+    assert pg.evaluate('localStorage.getItem("cesta.v1.real")') is None
+    pg.evaluate('localStorage.clear()'); pg.goto(URL); pg.reload(); pg.wait_for_timeout(400)
+    assert pg.locator('.welcome2').count() == 1
     shot(pg, '33-escritorio-bienvenida')
+    pg.set_viewport_size({'width': 390, 'height': 844}); pg.wait_for_timeout(200); shot(pg, '15-bienvenida')
+    pg.click('[data-act="demo-start"]'); pg.wait_for_timeout(300)
+    assert pg.evaluate('S.demo') is True and 'Empezar con los míos' in pg.inner_text('.demo-bar')
+    pg.click('[data-act="demo-exit"]'); pg.wait_for_timeout(300)
+    assert pg.locator('.welcome2').count() == 1 and pg.evaluate('S.people.length') == 0
     b.close()
 srv.shutdown()
 if errs:
